@@ -1,0 +1,87 @@
+/** Neutral contracts. The selected host is a policy choice, not a session ID. */
+export type Host = 'cursor' | 'codex' | 'claude';
+export interface TerminalIO {
+  input: NodeJS.ReadableStream & { isTTY?: boolean };
+  output: NodeJS.WritableStream;
+}
+export interface Config {
+  workspace: string;
+  storage: string;
+  searchPath: string;
+  reader?: string;
+  hostTimeoutMs?: number;
+}
+export interface Exchange {
+  id: number;
+  user: string;
+  assistant: string;
+}
+export interface Turn {
+  id: number;
+  user: string;
+  assistant: string | null;
+  pinned: boolean;
+  skipped: boolean;
+}
+export interface Snapshot {
+  history: Exchange[];
+  total: number;
+  pinned: number[];
+}
+export interface Session {
+  id: string;
+  seed: string;
+}
+export interface WindowPacket {
+  current: string;
+  recent: Exchange[];
+  pins: Exchange[];
+  excerpts: Exchange[];
+  omitted: number;
+}
+export interface Launch {
+  host: Host;
+  model?: string;
+  rolling: boolean;
+  resume: boolean;
+}
+export interface Preview {
+  host: Host;
+  argv: string[];
+  cwd: string;
+}
+export interface Chat extends Launch {
+  session?: string;
+  windowBytes: number;
+  dryRun: boolean;
+}
+export interface Handoff {
+  bookmark: string;
+  gaps: string[];
+  sources: Record<string, unknown>;
+}
+
+/** Parsed `chat` request. Host may be omitted so the service can prompt. */
+export type ChatRequest = Omit<Chat, 'host'> & { host?: Host };
+
+export type HelpCommand = { name: 'help' };
+
+export type HostsCommand = { name: 'hosts' };
+
+export type HistoryCommand = {
+  name: 'history';
+  session: string;
+  turn?: number;
+};
+
+export type ResumeCommand = {
+  name: 'resume';
+  json: boolean;
+  before?: string;
+};
+
+export type ChatCommand = ChatRequest & { name: 'chat' };
+
+/** Discriminated CLI command after strict argv validation. */
+export type CliCommand =
+  HelpCommand | HostsCommand | HistoryCommand | ResumeCommand | ChatCommand;

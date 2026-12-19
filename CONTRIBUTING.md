@@ -1,0 +1,76 @@
+# Contributing
+
+Thanks for helping promote the Rosetta CLI.
+
+## Requirements
+
+- Node.js `>=24.12`
+- Bun 1.3+
+
+Install from the committed lockfile:
+
+```bash
+bun install --frozen-lockfile
+```
+
+If `package.json` and `bun.lock` disagree, run `bun install` and commit
+the updated lockfile.
+
+## Checks
+
+Run these before opening or updating a pull request:
+
+```bash
+bun run build
+bun run test:coverage
+bun run format:check
+```
+
+`test:coverage` enforces the Jest thresholds in `jest.config.js`.
+`format:check` runs Prettier. Use `bun run format` to apply formatting.
+
+## Developer Certificate of Origin (DCO)
+
+Every commit must be signed off, certifying the
+[Developer Certificate of Origin](https://developercertificate.org).
+
+```bash
+git commit -s -m "feat: your change"
+```
+
+That appends:
+
+```text
+Signed-off-by: Your Name <you@example.com>
+```
+
+Pull requests fail the DCO check until every commit carries a valid
+sign-off. There is no CLA.
+
+## Workflow
+
+- Branch from up-to-date `main`: `f/short-description` or
+  `b/short-description`.
+- Use Conventional Commits.
+- Open a pull request. Direct commits to `main` are out of scope for
+  ordinary product work.
+- Keep documentation in the same change when behavior, architecture,
+  CLI, storage, or privacy boundaries change.
+
+## Synthetic fixtures
+
+Tests use synthetic fixtures only.
+
+- Use a temporary home, workspace, and `PATH`.
+- Install fake host executables. Do not invoke installed assistant
+  binaries.
+- Point `ROSETTA_HANDOFF_READER` at a fixture executable that returns a
+  synthetic Handoff DTO.
+- Keep fixture text invented. Do not copy live conversations, exports,
+  journals, or operator environment details into the repository.
+- Do not commit `*.sqlite*`, `*.db`, `*.jsonl`, logs, or `.env*` files.
+- Dry-run and discovery tests must show that hosts stay idle and that
+  private fixture tokens stay out of stdout.
+
+Live host runs are outside the automated suite until
+[docs/parity.md](docs/parity.md) records verified evidence.

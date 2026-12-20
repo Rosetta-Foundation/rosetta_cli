@@ -1,0 +1,9 @@
+__pycache__/
+*.sqlite*
+*.age*
+*.jsonl
+*.log
+handoff/*.md
+handoff/notebook-history/
+cursor-continuity/*
+!cursor-continuity/*.py

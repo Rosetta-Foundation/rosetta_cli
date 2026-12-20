@@ -1,0 +1,87 @@
+# Prototype parity
+
+This matrix compares the prototype CLI with the TypeScript promotion.
+The matrix tracks **live** parity, not unit coverage. **Dry run** means
+the built CLI was exercised without starting an assistant. **Gap** means
+an intentional difference that needs an operator decision before cutover.
+**Unverified** means a live comparison is outstanding.
+
+Prototype sources for the command contract: the prototype `rosetta`
+launcher and `rolling_chat.py`.
+
+## Matrix
+
+| Capability                                                                  | Prototype                               | TypeScript target                                               | Status     |
+| --------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------- | ---------- |
+| `hosts` lists three mapped executables without starting them                | Yes                                     | Same                                                            | dry run    |
+| Host map: `cursor`→`agent`, `codex`→`codex`, `claude`→`claude`              | Yes                                     | Same                                                            | dry run    |
+| Absolute `PATH` lookup; missing host fails closed                           | Yes                                     | Same                                                            | unverified |
+| `chat --host` launches in the workspace directory                           | Script directory                        | `ROSETTA_WORKSPACE` or cwd                                      | gap        |
+| `chat --model` forwards a validated model name                              | Yes                                     | Same                                                            | unverified |
+| Interactive `chat --resume` sends a fixed cue without private contents      | Yes                                     | Same                                                            | unverified |
+| `chat --dry-run` previews without starting a host                           | Yes                                     | Same                                                            | dry run    |
+| `--rolling` requires a TTY and stores local plaintext                       | Yes                                     | Same                                                            | unverified |
+| Rolling prompt on stdin; bounded selected context                           | Yes                                     | Same                                                            | unverified |
+| `--window-bytes` 4096–262144, default 32768                                 | Yes                                     | Same                                                            | unverified |
+| `--session` reopens with the same host and model                            | Yes                                     | Same                                                            | unverified |
+| `--rolling --resume` loads handoff after gap check                          | Yes                                     | Same, via reader                                                | unverified |
+| Rolling commands `/window` `/show` `/pin` `/unpin` `/retry` `/skip` `/quit` | Yes                                     | Same                                                            | unverified |
+| Failed host request pauses; no automatic retry                              | Yes                                     | Same                                                            | unverified |
+| `history` offline JSONL, optional `--turn`                                  | Yes                                     | Same                                                            | unverified |
+| `resume --json [--before TOKEN]` Handoff DTO                                | Home-relative reader script             | `ROSETTA_HANDOFF_READER` absolute executable                    | gap        |
+| Journal directory                                                           | Prototype rolling store                 | `ROSETTA_STORAGE` default `~/.local/share/rosetta/cli/sessions` | gap        |
+| Automatic journal migration                                                 | None                                    | None; isolated store                                            | target     |
+| Owner-only storage permissions                                              | Directory and files restricted to owner | Same intent                                                     | unverified |
+| Native host permissions and billing                                         | Yes                                     | Same                                                            | target     |
+| Synthetic fixture tests                                                     | Prototype Python tests                  | Jest with temp home and fake hosts                              | passed     |
+
+## Offline verification
+
+The built CLI found all three host executables and previewed rolling launches
+with `--dry-run` on macOS. The integration suite uses an empty workspace and
+stand-in executables to check handoff routing, native exit status and opt-in
+behavior. Repository tests exercise writer exclusion, crash recovery and
+rejection of foreign databases without rewriting their bytes. Planner tests
+cover exact pins, byte budgets, omitted turns and Unicode clipping. These
+checks do not demonstrate live host behavior or authorize replacing a launcher.
+
+## Live tests
+
+Outstanding before any live parity statement:
+
+- Launch each mapped host from a clean workspace with `--dry-run` and
+  without `--dry-run`.
+- Confirm rolling stdin, timeout, pause, `/retry`, and `/skip` against
+  fake hosts first, then against installed hosts in an isolated account.
+- Confirm `resume --json` against a fixture reader, then against an
+  operator-supplied absolute reader.
+- Confirm journals stay inside `ROSETTA_STORAGE` and that prototype
+  journals remain untouched.
+
+Until those runs exist, treat TypeScript behavior as unverified even
+when unit tests pass.
+
+## Cutover gaps
+
+1. Workspace default moves from the prototype script directory to
+   `ROSETTA_WORKSPACE` or the current directory.
+2. Storage default moves to `~/.local/share/rosetta/cli/sessions`. No
+   automatic migration.
+3. Handoff reading moves from a fixed home-relative script to optional
+   `ROSETTA_HANDOFF_READER`.
+4. Host print-mode flags and context rollover still need live comparison.
+5. ADR-0001 remains PROPOSED.
+
+## Rollback
+
+Keep the prototype launcher available.
+
+1. Stop using the TypeScript binary.
+2. Resume the prototype commands. Prototype journals stay in the
+   prototype store because the TypeScript store is isolated.
+3. Leave `ROSETTA_STORAGE` in place or archive it. Do not copy it over
+   prototype journals as part of rollback.
+4. Unset `ROSETTA_HANDOFF_READER` if the prototype reader path is still
+   the operator's source of handoff data.
+
+Rollback does not require reverse migration.

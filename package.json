@@ -1,0 +1,41 @@
+{
+  "name": "@rosetta-foundation/cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first Rosetta conversation CLI",
+  "bin": {
+    "rosetta": "./dist/index.js"
+  },
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "build": "tsc && chmod +x dist/index.js",
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "inversify": "^7",
+    "reflect-metadata": "^0.2"
+  },
+  "devDependencies": {
+    "@swc/core": "^1",
+    "@swc/jest": "^0.2",
+    "@types/jest": "^30",
+    "@types/node": "^24",
+    "jest": "^30",
+    "prettier": "^3",
+    "typescript": "^7"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "semi": true,
+    "tabWidth": 2,
+    "printWidth": 80
+  },
+  "trustedDependencies": [
+    "@swc/core"
+  ]
+}

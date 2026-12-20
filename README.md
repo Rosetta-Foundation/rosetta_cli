@@ -1,2 +1,125 @@
-# rosetta_cli
+# @rosetta-foundation/cli
+
 Local-first command line for Rosetta conversations, context, and recovery.
+
+This package promotes the prototype CLI to TypeScript using Handler /
+Service / Repository and InversifyJS. The public command interface matches
+the prototype, with three environment variables for workspace, storage,
+and the optional handoff reader. Live host parity is unverified. See
+[docs/parity.md](docs/parity.md).
+
+The selected host keeps its native permissions and billing. Rolling chat
+sends a bounded selected context on stdin. Journals are local plaintext.
+`--rolling` and `--resume` are explicit consent flags.
+
+## Requirements
+
+- Node.js `>=24.12`
+- Bun 1.3+
+
+## Setup
+
+```bash
+bun install --frozen-lockfile
+bun run build
+bun run test:coverage
+bun run format:check
+```
+
+`bun install --frozen-lockfile` installs the versions recorded in
+`bun.lock` and fails if `package.json` and the lockfile disagree.
+
+After `bun run build`, run `node dist/index.js hosts` from this checkout.
+Use `node dist/index.js` in place of `rosetta` below to test this build
+without replacing any installed launcher.
+
+## Commands
+
+```text
+rosetta hosts
+rosetta chat [--host NAME] [--model NAME] [--resume] [--dry-run]
+             [--rolling] [--session ID] [--window-bytes N]
+rosetta history SESSION [--turn N]
+rosetta resume [--json] [--before TOKEN]
+```
+
+| Host name | Executable |
+| --------- | ---------- |
+| `cursor`  | `agent`    |
+| `codex`   | `codex`    |
+| `claude`  | `claude`   |
+
+`hosts` lists local executables and does not start them. Discovery is not
+proof of login or plan coverage. Host lookup uses absolute `PATH`
+entries. A missing selected host fails; the CLI does not fall back to
+another host.
+
+`chat` without `--host` needs an interactive terminal. `--model` requires
+`--host` and a host-native model name. `--dry-run` prints the launch
+preview and does not start a host or write a journal.
+
+`--session` and `--window-bytes` require `--rolling`. `--session`
+requires `--host` and cannot be combined with `--resume`.
+`--window-bytes` is 4096–262144 UTF-8 bytes (default 32768).
+
+Interactive `chat --resume` sends a fixed cue to the selected host. The
+cue does not include private handoff contents. The CLI sets the child
+environment variable `ROSETTA_CLI_ENTRY` to its own absolute entry point.
+The host needs this variable and permission to invoke Node for retrieval.
+If either is unavailable, the host should report the gap, not run a
+workspace-relative script.
+
+`history` reads a local rolling session offline and prints JSONL. It does
+not start a host.
+
+`resume` reads the optional handoff reader. `--before` requires `--json`.
+JSON output is a Handoff DTO: `bookmark`, `gaps`, and `sources`.
+
+## Environment
+
+| Variable                 | Default                               | Role                              |
+| ------------------------ | ------------------------------------- | --------------------------------- |
+| `ROSETTA_WORKSPACE`      | current directory                     | Working directory for host launch |
+| `ROSETTA_STORAGE`        | `~/.local/share/rosetta/cli/sessions` | Rolling session journals          |
+| `ROSETTA_HANDOFF_READER` | unset                                 | Optional absolute executable      |
+
+`ROSETTA_STORAGE` is new isolated storage. The CLI does not migrate
+prototype journals automatically.
+
+When set, `ROSETTA_HANDOFF_READER` must be an absolute executable. It
+accepts `--json` and optional `--before TOKEN`, and writes a Handoff DTO
+on stdout.
+
+## Consent and local data
+
+`--rolling` starts Rosetta-managed text chat and stores local plaintext
+history. It requires an interactive terminal. Each submitted message can
+incur host charges, just as a native host session can.
+
+`--resume` requests private context. Combined `--rolling --resume` loads
+the handoff into the rolling session after the operator has opted in.
+`--dry-run` can preview that launch without reading history.
+
+Rolling commands: `/window`, `/show N`, `/pin N`, `/unpin N`, `/retry`,
+`/skip`, `/quit`. Use `//` to send a leading slash.
+
+Each rolling request includes the current message plus a bounded
+selection of recent turns, pins, and older excerpts. Original journal
+rows stay intact. Failed host requests pause; `/retry` may bill again.
+
+Treat `ROSETTA_STORAGE` as sensitive local plaintext. Keep the directory
+owner-only.
+
+## Architecture
+
+TypeScript follows Handler → Service → Repository with InversifyJS.
+`src/index.ts` is the composition root. Boundary types live in
+`src/types.ts`. Tokens live in `src/tokens.ts`.
+
+The host boundary is recorded as a proposed decision in
+[docs/ADR-0001-host-boundary.md](docs/ADR-0001-host-boundary.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Changes land through a pull
+request. Every commit needs a DCO sign-off (`git commit -s`).

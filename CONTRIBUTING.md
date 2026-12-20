@@ -86,3 +86,8 @@ Keep real scopes, recipients, keys, outboxes and logs outside the checkout.
 Test both Bridge routes offline from `prototype/bridge` with
 `bun install --frozen-lockfile` and `bun run test`. Keep the public
 configuration limited to the documented fields.
+
+## Usage measurement
+
+Run `cd prototype && python3 -m unittest test_codex_usage` for the local token
+report. Use synthetic fixtures and keep real session data outside the repo.

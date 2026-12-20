@@ -161,6 +161,26 @@ Mention gaps affecting the answer. If the reader is missing, and authorized,
 use only “Resume here” from `~/.local/share/rosetta/ready-room/READY-ROOM.md`
 as an unverified bookmark. If unavailable, say so. Never bypass a denial.
 
+## Keeping the private handoff small
+
+During an authorized private thread, preserve the speaker, correction,
+decision and source pointer when something materially changes. Keep the
+current question and a short list of open threads in the notebook. Separate
+confirmed actions from suggestions. Keep older evidence in the dated sections.
+Use the notebook’s checkpoint procedure after changes and verify the handoff.
+Advance a source anchor only through reviewed turns. Preserve missing evidence
+as a gap. Do not enroll more sources, copy an entire transcript into the
+bookmark or expose private material to workers.
+
+On resume, open relevant sections on demand. Preserve the conversational
+profile and read it selectively for the current topic. The bookmark carries
+decisions and questions across sessions. It does not provide live synchronization.
+For engineering work, group independent local reads and checks into one tool
+call when practical. Pass files directly through the runtime and inspect the
+resulting patch once. Wait for independent workers together and return concise
+results. Avoid repeated status calls and large log dumps. Report failures
+and verify results before applying changes.
+
 ## Scope
 
 The `resume` command reads the local checkpoint and designated Cursor sources.

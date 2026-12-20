@@ -15,6 +15,13 @@ A missing field is unknown. The sample can lag the current turn. Cached input
 is part of input. Session totals are cumulative and must not be summed across
 samples. Account limits and balance cannot establish a per-turn charge.
 
+Use `python3 codex_usage.py --last-turn` to measure how many model responses
+a task needed and how many cached input, uncached input and output tokens
+those responses used. This counts each response ID once per turn. It shows
+the latest turn with valid records, possibly in progress. Incomplete or
+invalid records are skipped. Older clients may lack these records. No
+message text, identifiers or estimates of monetary cost are printed.
+
 ## Private deployment boundary
 
 The handoff reader and Cursor continuity scripts are reference copies. No

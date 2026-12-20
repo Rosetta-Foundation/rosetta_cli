@@ -1,0 +1,383 @@
+#!/usr/bin/python3 -I
+"""Rosetta: local continuity with a choice of interactive chat hosts."""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+HOSTS = {"cursor": "agent", "codex": "codex", "claude": "claude"}
+APPROVAL_FLAGS = {
+    "ask": {"cursor": (), "codex": (), "claude": ()},
+    "auto": {
+        "cursor": ("--auto-review", "--sandbox", "enabled"),
+        "codex": ("--ask-for-approval", "never", "--sandbox", "workspace-write"),
+        "claude": ("--permission-mode", "acceptEdits"),
+    },
+    "yolo": {
+        "cursor": ("--yolo",),
+        "codex": ("--dangerously-bypass-approvals-and-sandbox",),
+        "claude": ("--permission-mode", "bypassPermissions"),
+    },
+}
+WORKERS = ("xai", "cursor")
+TEAM_LIST_TIMEOUT = 10
+TEAM_LIST_ENV = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL")
+CURSOR_SECRET_ENV = (
+    "XAI_API_KEY",
+    "CURSOR_API_KEY",
+    "CURSOR_API_KEY_FILE",
+    "GROK_BUILD_API_KEY",
+)
+PLACEHOLDER_TEAM_ID = "<active-team-id>"
+RESUME_CUE = (
+    "Resume the Ready Room. Follow READY-ROOM-RESUME.md in this workspace. "
+    "Use ./rosetta resume --json for the private handoff, not host session history."
+)
+
+
+def personal_approval():
+    """Read only the user's flat approval setting, never project configuration."""
+    path = Path.home() / ".config/rosetta/config.toml"
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return "ask"
+    # The system Python 3.9 has no tomllib. Accept just one quoted assignment
+    # and comments; do not silently ignore conflicting or malformed settings.
+    mode = None
+    for line in lines:
+        setting = line.partition("#")[0].strip()
+        if not setting:
+            continue
+        match = re.fullmatch(r"""approval\s*=\s*(["'])([a-z]+)\1""", setting)
+        if mode is not None or match is None or match[2] not in APPROVAL_FLAGS:
+            sys.exit(f"Invalid {path}: expected one approval setting (ask, auto or yolo).")
+        mode = match[2]
+    return mode or "ask"
+
+
+def program_path(name):
+    """Do not let a relative PATH entry select a binary from a project directory."""
+    paths = [p for p in os.get_exec_path() if os.path.isabs(p)]
+    return shutil.which(name, path=os.pathsep.join(paths)) if paths else None
+
+
+def executable(host):
+    return program_path(HOSTS[host])
+
+
+def workers_mode(args):
+    """Omitted --workers keeps the original paid xAI Bridge workers."""
+    return args.workers if args.workers is not None else "xai"
+
+
+def team_list_environment():
+    """Pass only the host identity Cursor needs; never API keys or extras."""
+    env = {}
+    for key in TEAM_LIST_ENV:
+        value = os.environ.get(key)
+        if value is not None:
+            env[key] = value
+    return env
+
+
+def parse_active_team(payload):
+    """Accept exactly one active team with a positive integer id."""
+    data = json.loads(payload)
+    if not isinstance(data, dict):
+        raise ValueError("team list")
+    teams = data.get("teams")
+    if not isinstance(teams, list):
+        raise ValueError("team list")
+    active = [
+        team for team in teams
+        if isinstance(team, dict) and team.get("isActive") is True
+    ]
+    if len(active) != 1:
+        raise ValueError("team list")
+    team = active[0]
+    team_id = team.get("id")
+    if type(team_id) is not int or team_id <= 0:
+        raise ValueError("team list")
+    name = team.get("name")
+    if not isinstance(name, str):
+        name = ""
+    return {"id": team_id, "name": name}
+
+
+def active_cursor_team(agent):
+    """Ask Cursor which team is active. Fail closed; never echo agent stderr."""
+    try:
+        result = subprocess.run(
+            [agent, "team", "list", "--format", "json"],
+            cwd="/",
+            env=team_list_environment(),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=TEAM_LIST_TIMEOUT,
+            universal_newlines=True,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        sys.exit("Bridge could not verify exactly one active Cursor team. No host started.")
+    if result.returncode != 0:
+        sys.exit("Bridge could not verify exactly one active Cursor team. No host started.")
+    try:
+        return parse_active_team(result.stdout)
+    except (TypeError, ValueError):
+        sys.exit("Bridge could not verify exactly one active Cursor team. No host started.")
+
+
+def cursor_child_environment():
+    """Keep Cursor-billed workers from inheriting xAI or Cursor API keys."""
+    env = os.environ.copy()
+    for key in CURSOR_SECRET_ENV:
+        env.pop(key, None)
+    return env
+
+
+def toml_string_array(values):
+    return ",".join(json.dumps(value, ensure_ascii=False) for value in values)
+
+
+def bridge_options(dry_run, workers, approval, agent=None, team=None):
+    """Register a local stdio server for this Codex launch, never a global login."""
+    server = ROOT / "bridge/dist/index.js"
+    node = program_path("node")
+    if not dry_run:
+        if node is None or not server.is_file():
+            sys.exit("Bridge needs Node 22+ and a build: cd bridge && bun install && bun run build")
+        if workers == "xai" and not os.environ.get("XAI_API_KEY", "").strip():
+            sys.exit("Bridge needs XAI_API_KEY for paid Grok workers. No host started.")
+        if workers == "cursor" and agent is None:
+            sys.exit("Bridge needs the Cursor agent executable. No host started.")
+    if workers == "cursor":
+        agent_path = agent if agent is not None else "agent"
+        team_id = PLACEHOLDER_TEAM_ID if dry_run or team is None else str(team["id"])
+        server_args = [
+            str(server), "--workers", "cursor", "--agent", agent_path,
+            "--team-id", team_id,
+        ]
+        env_vars = ""
+    else:
+        server_args = [str(server), "--workers", "xai"]
+        env_vars = 'env_vars=["XAI_API_KEY"],'
+    # TOML basic strings, never credentials. A required server fails closed.
+    tool_mode = "writes" if approval == "ask" else "approve"
+    settings = (
+        "mcp_servers.rosetta_bridge={"
+        f"command={json.dumps(node or 'node', ensure_ascii=False)},"
+        f"args=[{toml_string_array(server_args)}],"
+        f"{env_vars}"
+        f'required=true,default_tools_approval_mode="{tool_mode}"}}'
+    )
+    return ["--no-daemon", "-c", settings]
+
+
+def show_hosts():
+    """Discovery is local. An executable is not proof of login or plan coverage."""
+    for index, host in enumerate(HOSTS, 1):
+        path = executable(host)
+        print(f"{index}. {host:7} {path or 'not installed'}")
+
+
+def launch(host, args):
+    """Keep the host interactive. Only an explicit resume sends a fixed cue."""
+    program = executable(host)
+    if program is None:
+        print(f"{host}: {HOSTS[host]} not found on PATH.", file=sys.stderr)
+        return 127
+    if args.rolling:
+        import rolling_chat
+        return rolling_chat.run(host, program, args)
+    command = [program, *APPROVAL_FLAGS[args.approval][host]]
+    workers = None
+    team = None
+    child_env = None
+    if args.bridge:
+        workers = workers_mode(args)
+        agent = program_path("agent") if workers == "cursor" else None
+        if workers == "cursor" and not args.dry_run:
+            node = program_path("node")
+            server = ROOT / "bridge/dist/index.js"
+            if node is None or not server.is_file():
+                sys.exit("Bridge needs Node 22+ and a build: cd bridge && bun install && bun run build")
+            if agent is None:
+                sys.exit("Bridge needs the Cursor agent executable. No host started.")
+            team = active_cursor_team(agent)
+            child_env = cursor_child_environment()
+        command.extend(bridge_options(args.dry_run, workers, args.approval, agent, team))
+    if args.model is not None:
+        command.extend(["--model", args.model])
+    if args.resume:
+        command.append(RESUME_CUE)
+    if args.dry_run:
+        print(json.dumps({"host": host, "approval": args.approval,
+                          "cwd": str(ROOT), "argv": command}))
+        return 0
+    if args.approval == "yolo":
+        print(f"Rosetta: YOLO enabled for {host}. Commands may run outside the workspace "
+              "without confirmation.", file=sys.stderr, flush=True)
+    if args.bridge:
+        disclosure = ("Review task and source disclosures before approval."
+                      if args.approval == "ask"
+                      else "Bridge tools may send source and incur charges without confirmation.")
+        if workers == "cursor":
+            label = team["name"] if team["name"] else "unnamed"
+            print(
+                "Bridge: Codex lead (current login) · Cursor Grok 4.7 Extra High Fast "
+                f"workers (team {label} / {team['id']}). Possible overage. "
+                f"{disclosure}",
+                flush=True,
+            )
+        else:
+            print("Bridge: Codex lead (current login) · Grok 4.7 workers (paid XAI_API_KEY). "
+                  f"{disclosure}", flush=True)
+    if args.resume:
+        print(f"Requesting private Ready Room context in {host}.", flush=True)
+    try:
+        if child_env is None:
+            child = subprocess.run(command, cwd=ROOT)
+        else:
+            child = subprocess.run(command, cwd=ROOT, env=child_env)
+    except OSError as exc:
+        print(f"Could not start {host}: {exc}", file=sys.stderr)
+        return 126
+    return child.returncode if child.returncode >= 0 else 128 - child.returncode
+
+
+def chat(args):
+    """Direct launch is one-shot; the local chooser outlives each host."""
+    if args.host is not None:
+        return launch(args.host, args)
+    if not sys.stdin.isatty():
+        sys.exit("Interactive selection needs a terminal. Specify chat --host NAME.")
+    numbered = {str(i): host for i, host in enumerate(HOSTS, 1)}
+    while True:
+        print("\nRosetta · select a host (native permissions and billing apply)")
+        show_hosts()
+        if args.resume:
+            print("Selecting a host requests private context from the Ready Room.")
+        try:
+            choice = input("Host number or name · q to quit: ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        if choice in ("q", "quit"):
+            return 0
+        host = numbered.get(choice, choice)
+        if host not in HOSTS:
+            continue
+        status = launch(host, args)
+        # A private handoff or a preview applies to exactly one selection.
+        if args.resume or args.dry_run or args.rolling or status != 0:
+            return status
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("hosts", help="list local executables without starting them")
+    start = commands.add_parser("chat", help="choose or open an interactive host",
+                                allow_abbrev=False)
+    start.add_argument("--host", choices=HOSTS, help="skip the interactive chooser")
+    approval = start.add_mutually_exclusive_group()
+    approval.add_argument("--approval", choices=APPROVAL_FLAGS,
+                          help="interactive lead permissions (overrides ~/.config/rosetta/config.toml)")
+    approval.add_argument("--yolo", dest="approval", action="store_const", const="yolo",
+                          help="use native permission bypass; disables the Codex sandbox")
+    start.add_argument("--bridge", action="store_true",
+                       help="interactive Codex lead with Grok coding workers via MCP")
+    start.add_argument("--workers", choices=WORKERS,
+                       help="Bridge workers: xai (default, paid API key) or cursor")
+    start.add_argument("--model", help="native model name for the selected --host")
+    start.add_argument("--resume", action="store_true",
+                       help="request private Ready Room context in the chosen host")
+    start.add_argument("--dry-run", action="store_true",
+                       help="preview the launch without starting a host")
+    start.add_argument("--rolling", action="store_true",
+                       help="Rosetta-managed text chat; saves private local plaintext history")
+    start.add_argument("--session", help="reopen a rolling session with the same host/model")
+    start.add_argument("--window-bytes", type=int,
+                       help="rolling prompt budget, 4096–262144 UTF-8 bytes (default 32768)")
+    log = commands.add_parser("history", help="read a local rolling session offline")
+    log.add_argument("session")
+    log.add_argument("--turn", type=int, help="only this turn number")
+    resume = commands.add_parser("resume", help="show the private Ready Room bookmark")
+    resume.add_argument(
+        "--json", action="store_true", help="include private evidence and recent turns"
+    )
+    resume.add_argument("--before", help="page backward with a nextBefore token (--json)")
+    args = parser.parse_args()
+    if args.command == "hosts":
+        return show_hosts()
+    if args.command == "history":
+        import rolling_chat
+        return rolling_chat.history(args)
+    if args.command == "chat":
+        if args.workers is not None and not args.bridge:
+            parser.error("--workers requires --bridge")
+        if args.rolling and args.approval is not None:
+            parser.error("--approval and --yolo are for interactive chat only")
+        if not args.rolling and args.approval is None:
+            args.approval = personal_approval()
+        if args.bridge:
+            if args.host not in (None, "codex") or args.rolling or args.resume:
+                parser.error("--bridge requires interactive Codex without --resume or --rolling")
+            args.host = "codex"
+        if (args.session is not None or args.window_bytes is not None) and not args.rolling:
+            parser.error("--session and --window-bytes require --rolling")
+        if args.session is not None and (args.resume or args.host is None):
+            parser.error("--session requires --host and cannot be combined with --resume")
+        if args.window_bytes is None:
+            args.window_bytes = 32768
+        if not 4096 <= args.window_bytes <= 262144:
+            parser.error("--window-bytes must be between 4096 and 262144")
+        if args.model is not None:
+            if args.host is None or not re.fullmatch(r"[A-Za-z0-9][\w.:/,+@=\[\]-]*", args.model):
+                parser.error("--model requires --host and a valid model name")
+        return chat(args)
+    if args.before is not None and not args.json:
+        parser.error("--before requires --json")
+    return show_resume(args.json, args.before)
+
+
+def show_resume(as_json, before):
+    """Read the local handoff without starting or selecting any chat host."""
+    reader = Path.home() / ".local/share/rosetta/ready-room/resume.py"
+    if not reader.is_file():
+        sys.exit("Private Ready Room reader not installed. No history loaded.")
+    command = [sys.executable, "-B", "-I", str(reader)]
+    if before is not None:
+        command.append("--before=" + before)
+    result = subprocess.run(command, stdout=subprocess.PIPE)
+    if result.returncode != 0:
+        sys.exit("Ready Room unavailable. No handoff returned.")
+    if as_json:
+        sys.stdout.buffer.write(result.stdout)
+        return
+    packet = json.loads(result.stdout)
+    for gap in packet["gaps"]:
+        print("Evidence gap:", gap, file=sys.stderr)
+    print(packet["bookmark"])
+    count = sum(len(s["laterUserTurns"]) + s["olderTurnsOmitted"]
+                for s in packet["sources"].values())
+    if count:
+        print(f"\n{count} later turns available. Use resume --json to review them.")
+
+
+if __name__ == "__main__":
+    import sqlite3
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(ROOT))
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except (OSError, sqlite3.Error, subprocess.CalledProcessError, ValueError) as exc:
+        sys.exit(f"Rosetta: {exc}")

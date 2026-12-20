@@ -93,3 +93,8 @@ script. The TypeScript launcher does not install or enroll it.
 
 Worker discovery via `get_bridge_info` belongs to the prototype MCP server.
 The TypeScript CLI does not configure that server.
+
+## Usage measurement
+
+The prototype’s `codex_usage.py --last-turn` requires native Codex usage
+records. The TypeScript CLI does not provide this report.

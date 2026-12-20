@@ -136,3 +136,8 @@ messages, tool output and secrets.
 
 The [prototype Bridge](prototype/bridge/README.md) exposes a read-only
 `get_bridge_info` tool for worker route discovery. It starts no model job.
+
+## Usage measurement
+
+The prototype supports a local [per-turn token report](prototype/README.md#usage)
+for measuring repeated context.

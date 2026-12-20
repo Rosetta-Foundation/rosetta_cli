@@ -77,3 +77,8 @@ Restoring transcript bytes does not recreate a running host or worker.
 Bridge startup instructions describe the configured provider. The read-only
 `get_bridge_info` response uses a separate public data structure. Credentials,
 paths, environment variables and conversation content stay private.
+
+## Usage measurement
+
+The optional per-turn report counts existing local response records and
+prints aggregates only. It performs no inference and creates no new journal.

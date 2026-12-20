@@ -5,6 +5,15 @@ via Cursor or the direct Grok API. The lead reviews patches, edits the real
 workspace, runs checks and reports back in the same chat. Workers receive
 virtual text files the lead supplies, not a checkout.
 
+## Session discovery
+
+Check `get_bridge_info` before the first delegation. The MCP instructions also
+announce the route. This reads launch settings locally, without contacting a
+provider, sending a task, or disclosing keys, environment variables or paths.
+It cannot confirm authentication, remaining quota or actual charges. If the
+route differs from the requested one, stop before sending anything. Restart
+the Bridge after rebuilding to load a new tool list.
+
 ## Start
 
 Requires Node 22+, Bun 1.3+, a Codex login and one of the worker accounts
@@ -106,6 +115,7 @@ or team selection, not entitlement or remaining credits.
 
 | Tool               | Behavior                                                                                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `get_bridge_info`  | Read the configured worker provider, billing route, Cursor team ID when applicable, model, effort, parallelism and timeout.  |
 | `spawn_agent`      | Send `task` and optional `files: [{path, content}]`. Returns an `id` immediately.                                            |
 | `send_message`     | Send `id` and `message`. Queues during generation or reopens a completed worker. May incur additional usage.                 |
 | `get_agent_status` | Poll `id` for `running`, `completed`, `failed` or `cancelled`.                                                               |

@@ -6,7 +6,12 @@ import { AgentService, type IAgentService } from './AgentService';
 import { BridgeHandler, type IBridgeHandler } from './BridgeHandler';
 import { CursorAgentRepository } from './CursorAgentRepository';
 import { GrokRepository, type IModelRepository } from './GrokRepository';
-import { BRIDGE_TOKENS, type BridgeConfig, type CursorConfig } from './types';
+import {
+  BRIDGE_TOKENS,
+  type BridgeInfo,
+  type BridgeConfig,
+  type CursorConfig,
+} from './types';
 
 const { values } = parseArgs({
   options: {
@@ -51,7 +56,7 @@ if (cursor) {
 } else {
   throw new Error('Invalid Bridge worker configuration.');
 }
-container.bind<BridgeConfig>(BRIDGE_TOKENS.Config).toConstantValue({
+const config: BridgeConfig = {
   apiKey: cursor ? '' : (process.env.XAI_API_KEY?.trim() ?? ''),
   model: cursor ? 'grok-4.7-xhigh-fast' : 'grok-4.7',
   effort: 'xhigh',
@@ -59,6 +64,20 @@ container.bind<BridgeConfig>(BRIDGE_TOKENS.Config).toConstantValue({
   timeoutMs: 300_000,
   maxCalls: 12,
   maxOutputTokens: 8192,
+};
+container.bind<BridgeConfig>(BRIDGE_TOKENS.Config).toConstantValue(config);
+container.bind<BridgeInfo>(BRIDGE_TOKENS.Info).toConstantValue({
+  model: config.model,
+  effort: config.effort,
+  parallelism: config.parallelism,
+  timeoutMs: config.timeoutMs,
+  ...(cursor
+    ? ({
+        provider: 'cursor',
+        teamId: Number(values['team-id']),
+        billing: 'cursor-team',
+      } as const)
+    : ({ provider: 'xai', billing: 'direct-api' } as const)),
 });
 container.bind<IAgentService>(BRIDGE_TOKENS.Agents).to(AgentService);
 container.bind<IBridgeHandler>(BRIDGE_TOKENS.Handler).to(BridgeHandler);

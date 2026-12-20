@@ -88,3 +88,8 @@ Rollback does not require reverse migration.
 
 The opt-in [Codex backup](../prototype/CODEX-BACKUP.md) is an operator
 script. The TypeScript launcher does not install or enroll it.
+
+## Bridge discovery
+
+Worker discovery via `get_bridge_info` belongs to the prototype MCP server.
+The TypeScript CLI does not configure that server.

@@ -131,3 +131,8 @@ for explicitly scoped Codex CLI and editor rollouts. It uses an encrypted
 outbox and a dedicated private Git branch. Installing the CLI does not
 install the job. Raw rollouts can include prompts, attachments embedded in
 messages, tool output and secrets.
+
+## Bridge discovery
+
+The [prototype Bridge](prototype/bridge/README.md) exposes a read-only
+`get_bridge_info` tool for worker route discovery. It starts no model job.

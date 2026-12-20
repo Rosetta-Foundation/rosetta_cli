@@ -71,3 +71,9 @@ An explicitly installed sampler may copy native rollouts to a separate
 encrypted branch. The launcher never enables it. Capture consent, retention
 and recovery are independent of permission to send context to a model.
 Restoring transcript bytes does not recreate a running host or worker.
+
+## Bridge discovery
+
+Bridge startup instructions describe the configured provider. The read-only
+`get_bridge_info` response uses a separate public data structure. Credentials,
+paths, environment variables and conversation content stay private.

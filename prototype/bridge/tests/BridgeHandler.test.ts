@@ -26,6 +26,15 @@ it('dispatches validated MCP inputs, scopes disclosures, and shuts down on EOF',
   const container = new Container();
   container.bind<IAgentService>(BRIDGE_TOKENS.Agents).toConstantValue(service);
   container.bind<IBridgeHandler>(BRIDGE_TOKENS.Handler).to(BridgeHandler);
+  container.bind(BRIDGE_TOKENS.Info).toConstantValue({
+    provider: 'cursor',
+    billing: 'cursor-team',
+    model: 'grok-4.7-xhigh-fast',
+    teamId: 123,
+    effort: 'xhigh',
+    parallelism: 3,
+    timeoutMs: 300000,
+  });
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();
   jest
@@ -39,7 +48,14 @@ it('dispatches validated MCP inputs, scopes disclosures, and shuts down on EOF',
   await client.connect(clientTransport);
   try {
     const { tools } = await client.listTools();
-    expect(tools).toHaveLength(6);
+    expect(tools).toHaveLength(7);
+    expect(
+      tools.find((t) => t.name === 'get_bridge_info')?.annotations,
+    ).toMatchObject({ readOnlyHint: true, openWorldHint: false });
+    expect(client.getInstructions()).toContain('Cursor team billing');
+    await client.callTool({ name: 'get_bridge_info', arguments: {} });
+    expect(service.spawn).not.toHaveBeenCalled();
+    expect(service.send).not.toHaveBeenCalled();
     expect(
       tools
         .filter((t) => t.annotations?.openWorldHint)

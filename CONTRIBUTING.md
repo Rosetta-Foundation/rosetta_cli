@@ -80,3 +80,9 @@ Live host runs are outside the automated suite until
 Run `cd prototype/cursor-continuity && python3 -m unittest` on macOS with
 Homebrew age. Use synthetic session metadata and throwaway identities only.
 Keep real scopes, recipients, keys, outboxes and logs outside the checkout.
+
+## Bridge discovery
+
+Test both Bridge routes offline from `prototype/bridge` with
+`bun install --frozen-lockfile` and `bun run test`. Keep the public
+configuration limited to the documented fields.

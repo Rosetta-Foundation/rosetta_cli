@@ -22,7 +22,16 @@ it('runs the built server over stdio, from concurrent launch to review and cance
   };
   try {
     await client.connect(transport);
-    expect((await client.listTools()).tools).toHaveLength(6);
+    expect((await client.listTools()).tools).toHaveLength(7);
+    expect(await invoke('get_bridge_info', {})).toEqual({
+      provider: 'xai',
+      billing: 'direct-api',
+      model: 'grok-4.7',
+      effort: 'xhigh',
+      parallelism: 3,
+      timeoutMs: 300000,
+    });
+    expect(client.getInstructions()).toContain('Direct xAI API billing');
     const content = 'const n = 1;\n';
     const [hang, edit] = await Promise.all([
       invoke('spawn_agent', { task: 'hang' }),
@@ -70,3 +79,38 @@ it('runs the built server over stdio, from concurrent launch to review and cance
     await client.close();
   }
 }, 15000);
+
+it('reports the pinned Cursor route even when the worker executable is unavailable', async () => {
+  const client = new Client({ name: 'discovery', version: '1' });
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [
+      resolve(__dirname, '../dist/index.js'),
+      '--workers',
+      'cursor',
+      '--team-id',
+      '123',
+      '--agent',
+      resolve(__dirname, 'missing-agent'),
+    ],
+    env: { XAI_API_KEY: 'never disclose' },
+  });
+  try {
+    await client.connect(transport);
+    const result = await client.callTool({
+      name: 'get_bridge_info',
+      arguments: {},
+    });
+    expect(JSON.parse((result.content as { text: string }[])[0].text)).toEqual({
+      provider: 'cursor',
+      billing: 'cursor-team',
+      teamId: 123,
+      model: 'grok-4.7-xhigh-fast',
+      effort: 'xhigh',
+      parallelism: 3,
+      timeoutMs: 300000,
+    });
+  } finally {
+    await client.close();
+  }
+});

@@ -1,10 +1,22 @@
 export const BRIDGE_TOKENS = {
+  Info: Symbol.for('Bridge.Info'),
   Config: Symbol.for('Bridge.Config'),
   Cursor: Symbol.for('Bridge.Cursor'),
   Model: Symbol.for('Bridge.Model'),
   Agents: Symbol.for('Bridge.Agents'),
   Handler: Symbol.for('Bridge.Handler'),
 } as const;
+
+// Public, session-scoped launch metadata. Never serialize the private config.
+export type BridgeInfo = {
+  model: string;
+  effort: BridgeConfig['effort'];
+  parallelism: number;
+  timeoutMs: number;
+} & (
+  | { provider: 'cursor'; teamId: number; billing: 'cursor-team' }
+  | { provider: 'xai'; billing: 'direct-api' }
+);
 
 export type CursorConfig = {
   executable: string;

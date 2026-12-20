@@ -209,7 +209,7 @@ def flush(db, evidence=()):
                 break
         git("update-index", "--index-info", data="".join(entries).encode())
         tree = git("write-tree")
-        message = ("chronicle(backup): preserve encrypted Cursor changes\n\n"
+        message = ("chronicle(backup): preserve encrypted transcript changes\n\n"
 
                    "Signed-off-by: Example Operator <operator@example.invalid>\n")
         tip = git("commit-tree", tree, *(["-p", parent] if parent else []),

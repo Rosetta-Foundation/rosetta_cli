@@ -85,3 +85,6 @@ Keep the prototype launcher available.
    the operator's source of handoff data.
 
 Rollback does not require reverse migration.
+
+The opt-in [Codex backup](../prototype/CODEX-BACKUP.md) is an operator
+script. The TypeScript launcher does not install or enroll it.

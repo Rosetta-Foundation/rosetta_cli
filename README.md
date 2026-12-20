@@ -123,3 +123,11 @@ The host boundary is recorded as a proposed decision in
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Changes land through a pull
 request. Every commit needs a DCO sign-off (`git commit -s`).
+
+## Optional Codex transcript backup
+
+The [operator guide](prototype/CODEX-BACKUP.md) covers a separate macOS job
+for explicitly scoped Codex CLI and editor rollouts. It uses an encrypted
+outbox and a dedicated private Git branch. Installing the CLI does not
+install the job. Raw rollouts can include prompts, attachments embedded in
+messages, tool output and secrets.

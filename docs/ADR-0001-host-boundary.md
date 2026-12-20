@@ -64,3 +64,10 @@ that host's permission model.
 - Encrypting local journals
 - Automatic import of prototype sessions
 - Live claims that TypeScript launch flags already match every host
+
+### Operator-managed Codex backup
+
+An explicitly installed sampler may copy native rollouts to a separate
+encrypted branch. The launcher never enables it. Capture consent, retention
+and recovery are independent of permission to send context to a model.
+Restoring transcript bytes does not recreate a running host or worker.

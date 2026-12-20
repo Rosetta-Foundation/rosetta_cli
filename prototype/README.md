@@ -30,7 +30,7 @@ source mapping. Keep the backup scripts separate in a private directory.
 Review enrollment, vault controls, exclusions, recipient, key recovery,
 operator identity and pinned private target before initialization. The example
 macOS jobs sample Cursor transcripts and evidence separately. Confirm both
-health files, remote acknowledgement and a restore drill. This does not
+health files, remote acknowledgement and a restore drill. This Cursor job does not
 enroll Codex, rolling sessions or Bridge workers.
 
 ## Local checks

@@ -7,9 +7,12 @@ import backup as b
 import restore
 
 
-def verify():
+def verify(codex=False):
+    if codex:
+        from codex_backup import REF
+        b.REF = REF
     key = b.HOME / ".config/rosetta/cursor-recovery/rosetta-cursor-v1.agekey"
-    with (b.ROOT / "lock").open("a") as lock, tempfile.TemporaryDirectory(dir=b.ROOT) as tmp:
+    with (b.ROOT / ("codex.lock" if codex else "lock")).open("a") as lock, tempfile.TemporaryDirectory(dir=b.ROOT) as tmp:
         fcntl.flock(lock, fcntl.LOCK_EX)
         db = sqlite3.connect((b.ROOT / "queue.sqlite").as_uri() + "?mode=ro", uri=True)
         if db.execute("SELECT 1 FROM chunks WHERE blob IS NOT NULL LIMIT 1").fetchone():
@@ -33,8 +36,15 @@ def verify():
         total = 0
         for sid, digest in expected.items():
             data = (dest / "agent-transcripts" / sid / (sid + ".jsonl")).read_bytes()
-            obj = b.VAULT / "vault/objects/sha256" / digest[:2] / digest
-            if b.sha(data) != digest or obj.read_bytes() != data:
+            if codex:
+                paths = list((b.HOME / ".codex/sessions").glob("????/??/??/rollout-*-" + sid + ".jsonl"))
+                if len(paths) != 1 or paths[0].resolve() != paths[0]:
+                    raise RuntimeError("unexpected local rollout")
+                with paths[0].open("rb") as stream:
+                    original = stream.read(len(data))
+            else:
+                original = (b.VAULT / "vault/objects/sha256" / digest[:2] / digest).read_bytes()
+            if b.sha(data) != digest or original != data:
                 raise RuntimeError("local snapshot mismatch")
             total += len(data)
         print("verified:", len(expected), "sessions,", through, "chunks,", total,
@@ -42,4 +52,4 @@ def verify():
 
 
 if __name__ == "__main__":
-    verify()
+    verify(codex=b.ROOT.name == "codex-continuity")

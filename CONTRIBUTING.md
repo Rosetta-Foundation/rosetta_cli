@@ -74,3 +74,9 @@ Tests use synthetic fixtures only.
 
 Live host runs are outside the automated suite until
 [docs/parity.md](docs/parity.md) records verified evidence.
+
+## Transcript backup tests
+
+Run `cd prototype/cursor-continuity && python3 -m unittest` on macOS with
+Homebrew age. Use synthetic session metadata and throwaway identities only.
+Keep real scopes, recipients, keys, outboxes and logs outside the checkout.

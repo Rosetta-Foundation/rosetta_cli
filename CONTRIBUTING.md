@@ -99,3 +99,11 @@ configuration limited to the documented fields.
 
 Run `cd prototype && python3 -m unittest test_codex_usage` for the local token
 report. Use synthetic fixtures and keep real session data outside the repo.
+
+## Conductor checks
+
+Run `cd prototype && python3 -m unittest test_conductor test_conductor_mcp`.
+Set `SYNTHETIC_CHRONICLE_CLI` to a trusted absolute built Chronicle
+`dist/bin/cli.js` for the real engine test. Use the
+[host rehearsal](docs/conductor.md) to verify hook delivery and MCP.
+Keep the fixture home separate from any personal source or backup.

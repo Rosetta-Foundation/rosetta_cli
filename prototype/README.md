@@ -51,3 +51,10 @@ python3 -m unittest
 (cd cursor-continuity && python3 -m unittest)
 (cd bridge && bun install --frozen-lockfile && bun run test)
 ```
+
+## Synthetic Chronicle continuity
+
+See [Conductor](../docs/conductor.md) for the local Codex app-server
+rehearsal, MCP and trusted hook configuration. `./rosetta context status`
+reports only enrollment and aggregate metrics. No real sessions are
+enrolled by the launcher.

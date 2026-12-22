@@ -286,6 +286,13 @@ def main():
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("hosts", help="list local executables without starting them")
+    context = commands.add_parser("context", help="synthetic Chronicle integration")
+    actions = context.add_subparsers(dest="action", required=True)
+    actions.add_parser("config", help="print optional Codex project TOML")
+    actions.add_parser("status", help="show fixture enrollment and aggregate samples")
+    demo = actions.add_parser("demo", help="exercise the installed Codex app server in a temp home")
+    demo.add_argument("--engine", type=Path, default=ROOT / "rosetta_chronicle/dist/bin/cli.js")
+    demo.add_argument("--backend", choices=("context-packet/1", "recall/1", "recall-codex"), default="context-packet/1")
     start = commands.add_parser("chat", help="choose or open an interactive host",
                                 allow_abbrev=False)
     start.add_argument("--host", choices=HOSTS, help="skip the interactive chooser")
@@ -317,6 +324,17 @@ def main():
     )
     resume.add_argument("--before", help="page backward with a nextBefore token (--json)")
     args = parser.parse_args(sys.argv[1:] or ["chat", "--host", "codex"])
+    if args.command == "context":
+        if args.action == "demo":
+            import conductor_demo
+            conductor_demo.demo(args.engine.resolve(), args.backend)
+            return 0
+        import conductor
+        if args.action == "config":
+            conductor.config()
+        else:
+            conductor.report()
+        return 0
     if args.command == "hosts":
         return show_hosts()
     if args.command == "history":

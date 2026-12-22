@@ -92,3 +92,13 @@ paths, environment variables and conversation content stay private.
 
 The optional per-turn report counts existing local response records and
 prints aggregates only. It performs no inference and creates no new journal.
+
+## Optional Chronicle delivery in the prototype
+
+Keep the host in charge of session lifetime and hook trust. Command hooks
+can supply a bounded view even during MCP startup. A separate local stdio
+tool uses the same retrieval code for refresh. The worker Bridge receives
+no context. Discover sessions from scoped Chronicle evidence and use the
+host's session ID only for consumer isolation and self-exclusion. Avoid
+unscoped thread enumeration, transcript reads and history mutation.
+[Conductor](conductor.md) is limited to synthetic fixtures.

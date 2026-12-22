@@ -102,3 +102,12 @@ The TypeScript CLI does not configure that server.
 
 The prototype’s `codex_usage.py --last-turn` requires native Codex usage
 records. The TypeScript CLI does not provide this report.
+
+## Chronicle context
+
+The Python prototype adds `context config`, `context status` and
+`context demo`. Codex 0.179.0 app-server startup, per-prompt changes,
+manual compaction and MCP were exercised with a loopback stub and temporary
+profile. Resume and session end have fixture hook tests. Shared production
+daemon delivery and remote clients remain unverified. The TypeScript CLI
+does not expose these commands. See [Conductor](conductor.md).

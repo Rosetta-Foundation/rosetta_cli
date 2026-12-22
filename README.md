@@ -147,3 +147,11 @@ The [prototype Bridge](prototype/bridge/README.md) exposes a read-only
 
 The prototype supports a local [per-turn token report](prototype/README.md#usage)
 for measuring repeated context.
+
+## Shared Living Context
+
+The [Conductor guide](docs/conductor.md) covers a synthetic, opt-in
+Chronicle integration for the Python launcher. Run
+`prototype/rosetta context demo --engine /absolute/path/to/dist/bin/cli.js`
+with a built Chronicle CLI and Codex installed. This uses a throwaway
+profile and a loopback model stub. Normal startup has no new enrollment.

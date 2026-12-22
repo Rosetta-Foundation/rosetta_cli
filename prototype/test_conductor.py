@@ -135,7 +135,9 @@ print(json.dumps(dict(schemaVersion='recall/1', status='ok', evidence=items[:8])
         self.assertFalse(self.event("prompt"))
         self.assertFalse(list(self.store.glob("?" * 64 + ".json")))
         self.fake.write_text("print('SECRET_ERROR')")
-        self.assertFalse(self.event("prompt"))
+        unavailable = self.event("prompt")
+        self.assert_coverage_notice(unavailable)
+        self.assertIn("unavailable", unavailable)
         self.assertNotIn("SECRET_ERROR", self.run_cli("context", "status"))
         self.policy.unlink()
         self.assertFalse(self.event("startup"))
@@ -143,9 +145,42 @@ print(json.dumps(dict(schemaVersion='recall/1', status='ok', evidence=items[:8])
     def test_reject_out_of_scope_and_revoked_in_flight(self):
         src = self.fake.read_text()
         self.fake.write_text(src.replace("scopeId='pilot'", "scopeId='other'"))
-        self.assertFalse(self.event("startup"))
+        self.assert_coverage_notice(self.event("startup"))
         self.fake.write_text(src + "\nPath(%r).unlink()" % str(self.policy))
         self.assertFalse(self.event("startup"))
+
+    def assert_coverage_notice(self, text):
+        self.assertTrue(text)
+        self.assertLessEqual(len(text.encode()), 512)
+        for banned in ("SECRET_PROMPT", "SECRET_ERROR", "blue lantern", "transcript",
+                       str(self.home), str(self.root), "consumer"):
+            self.assertNotIn(banned, text)
+        return text
+    def test_hook_coverage_notice_and_quiet_empty(self):
+        for status, code, expected in (("ok", 0, ""), ("partial", 2, "partial"),
+                                        ("partial", 0, "unavailable")):
+            payload = dict(schemaVersion="recall/1", status=status, evidence=[])
+            self.fake.write_text("print(%r)\nraise SystemExit(%d)" % (json.dumps(payload), code))
+            text = self.event("prompt")
+            if expected:
+                self.assertIn(expected, self.assert_coverage_notice(text))
+                self.assertIn('"bytes":' + str(len(text.encode())), self.run_cli("context", "status").replace(" ", ""))
+            else:
+                self.assertEqual(text, "")
+
+    def test_missing_reader_is_not_an_empty_search(self):
+        payload = dict(schemaVersion="recall/1", status="withheld", limitations=["codex-unavailable"])
+        self.fake.write_text("print(%r)\nraise SystemExit(1)" % json.dumps(payload))
+        self.assertIn("unavailable", self.assert_coverage_notice(self.event("prompt")))
+
+    def test_timeout_preserves_cursor(self):
+        self.event("startup")
+        cursor, = self.store.glob("?" * 64 + ".json")
+        before = cursor.read_bytes()
+        self.fake.write_text("import time; time.sleep(3)")
+        self.assertIn("timeout", self.assert_coverage_notice(self.event("prompt")))
+        self.assertEqual(cursor.read_bytes(), before)
+        self.assertIn("timeout", self.run_cli("context", "status"))
 
     def test_end_discards_consumer_cursor(self):
         first = self.event("startup")

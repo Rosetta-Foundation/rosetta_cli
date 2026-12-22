@@ -116,6 +116,8 @@ def fetch(p, seen):
     packet = json.loads(result.stdout)
     require(packet["schemaVersion"] == p["backend"])
     status = packet["status"]
+    if status == "withheld" and packet.get("limitations") == ["codex-unavailable"]:
+        raise ValueError("reader unavailable")
     if status in ("stale-scope", "withheld", "no-config", "not-found"):
         return "withheld", []
     require((status, result.returncode) in (("ok", 0), ("partial", 2)))
@@ -181,6 +183,12 @@ def metrics(event, started, status, sessions, count, output):
                 elapsedMs=round((time.monotonic() - started) * 1000, 2))
 
 
+def coverage_notice(status):
+    """Never interpolate backend text, source names or prompt data."""
+    return ("Chronicle coverage is " + status +
+            ". Do not infer absence of prior evidence from this lookup.")
+
+
 def deliver(event, session):
     """One bounded per-consumer cursor. MCP refreshes independently of hook delivery."""
     started = time.monotonic()
@@ -208,7 +216,10 @@ def deliver(event, session):
             if stamp != enrollment_stamp():
                 status, items = "withheld", []
             output, sessions, count, status = assemble(status, items, seen, session)
-            require(policy() == p)
+            if policy() != p:
+                return "", "disabled"
+            if not output and status == "partial" and event != "mcp":
+                output = coverage_notice("partial")
             if status == "withheld":
                 for path in STORE.glob("*.json"):
                     if HEX.fullmatch(path.stem):
@@ -217,12 +228,19 @@ def deliver(event, session):
                 save(cursor, {"policy": digest(p), "seen": seen[-MAX_SEEN:]})
             save(STORE / (event + ".json"), metrics(event, started, status, sessions, count, output))
             return output, status
-    except SAFE:
+    except SAFE as exc:
         try:
-            save(STORE / (event + ".json"), metrics(event, started, "unavailable", 0, 0, ""))
+            if policy() != p:
+                return "", "disabled"
+        except SAFE:
+            return "", "disabled"
+        status = "timeout" if isinstance(exc, subprocess.TimeoutExpired) else "unavailable"
+        output = "" if event == "mcp" else coverage_notice(status)
+        try:
+            save(STORE / (event + ".json"), metrics(event, started, status, 0, 0, output))
         except SAFE:
             pass
-        return "", "unavailable"
+        return output, status
 
 
 def hook(data):
@@ -338,7 +356,7 @@ def report():
     for event in EVENTS:
         try:
             sample = read_file(STORE / (event + ".json"), 2048)
-            require(sample["status"] in ("ok", "partial", "withheld", "unavailable"))
+            require(sample["status"] in ("ok", "partial", "withheld", "unavailable", "timeout"))
             counts = {k: sample[k] for k in ("sessions", "items", "bytes", "estimatedTokens", "elapsedMs")}
             require(all(type(n) in (int, float) and 0 <= n <= 1e9 for n in counts.values()))
             samples.append(dict(event=event, status=sample["status"], **counts))

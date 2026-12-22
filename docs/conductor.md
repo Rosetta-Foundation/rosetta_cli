@@ -145,8 +145,12 @@ divided by four, rounded up), status and elapsed milliseconds inside the
 reader. The demo also returns the correction sample as `delta`. These
 numbers exclude host scheduling and model latency. The hook caps its
 context at 4,096 bytes, with 220 characters per excerpt, a two-second
-reader timeout and a four-second host timeout. Missing enrollment,
-corrupt responses, lock contention and timeout add no context. An empty
+reader timeout and a four-second host timeout. Disabled or withdrawn
+enrollment, withheld evidence and successful empty deltas stay quiet.
+A partial read without deliverable evidence, invalid reader response,
+lock contention or reader timeout sends a short coverage notice without
+excerpts or backend details. Partial deliveries carry their status in
+the packet. A host that kills the hook cannot receive a notice. An empty
 delta still incurs a fresh authorization and scan. Host-reported billing
 and actual model tokens are separate. See the [usage report](../prototype/README.md#usage).
 

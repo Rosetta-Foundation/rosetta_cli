@@ -58,3 +58,8 @@ See [Conductor](../docs/conductor.md) for the local Codex app-server
 rehearsal, MCP and trusted hook configuration. `./rosetta context status`
 reports only enrollment and aggregate metrics. No real sessions are
 enrolled by the launcher.
+
+## Clock hooks
+
+Use `./rosetta context clock-config --zone America/Chicago` to preview the
+optional clock hooks. See [Temporal Loom](../docs/conductor.md#temporal-loom).

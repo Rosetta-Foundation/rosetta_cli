@@ -107,3 +107,9 @@ Set `SYNTHETIC_CHRONICLE_CLI` to a trusted absolute built Chronicle
 `dist/bin/cli.js` for the real engine test. Use the
 [host rehearsal](docs/conductor.md) to verify hook delivery and MCP.
 Keep the fixture home separate from any personal source or backup.
+
+## Temporal Loom
+
+Run `python3 -m unittest test_temporal_loom` from `prototype`. Verify
+the host contract with the [isolated rehearsal](docs/conductor.md#temporal-loom)
+and a built Chronicle engine. Keep tests independent of personal sessions.

@@ -155,3 +155,8 @@ Chronicle integration for the Python launcher. Run
 `prototype/rosetta context demo --engine /absolute/path/to/dist/bin/cli.js`
 with a built Chronicle CLI and Codex installed. This uses a throwaway
 profile and a loopback model stub. Normal startup has no new enrollment.
+
+## Temporal Loom
+
+The workspace prototype can add a clock to Codex prompts with independent
+elapsed and local calendar differences. See [setup and rehearsal](docs/conductor.md#temporal-loom).

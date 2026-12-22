@@ -81,6 +81,11 @@ Run `cd prototype/cursor-continuity && python3 -m unittest` on macOS with
 Homebrew age. Use synthetic session metadata and throwaway identities only.
 Keep real scopes, recipients, keys, outboxes and logs outside the checkout.
 
+## Default host
+
+Test empty arguments against `chat --host codex` with synthetic hosts.
+Keep explicit `chat` interactive and preserve missing-host failures.
+
 ## Bridge discovery
 
 Run `python3 -m unittest test_shared_config` from `prototype/bridge` for

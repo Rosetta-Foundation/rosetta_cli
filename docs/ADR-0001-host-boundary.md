@@ -72,6 +72,12 @@ encrypted branch. The launcher never enables it. Capture consent, retention
 and recovery are independent of permission to send context to a model.
 Restoring transcript bytes does not recreate a running host or worker.
 
+## Default host
+
+Empty arguments select `chat --host codex` at the parser boundary. The
+existing launch path owns workspace and permission settings. A missing
+Codex executable remains an error. Explicit `chat` keeps the menu.
+
 ## Bridge discovery
 
 A trusted project may register the Cursor Bridge for daemon-backed Codex.

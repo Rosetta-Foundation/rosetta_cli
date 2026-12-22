@@ -1,7 +1,8 @@
 # Workspace launcher and Bridge reference implementation
 
 This snapshot preserves the Python launcher separately from the TypeScript CLI.
-Start with `./rosetta hosts` or `./rosetta chat --host codex --dry-run`.
+Run `./rosetta` for Codex or `./rosetta chat` to choose a host.
+Preview with `./rosetta hosts` or `./rosetta chat --host codex --dry-run`.
 See [launch and handoff](READY-ROOM-RESUME.md) and [Bridge](bridge/README.md).
 The original installation paths in those notes are examples. Rolling journals
 are local plaintext. Bridge worker jobs are held in process memory.

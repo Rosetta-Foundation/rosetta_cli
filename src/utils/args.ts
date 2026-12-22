@@ -34,6 +34,7 @@ export function formatHelp(): string {
     'Rosetta — local continuity with a choice of chat hosts.',
     '',
     'Usage:',
+    '  rosetta                         Start chat --host codex',
     '  rosetta help',
     '  rosetta hosts',
     '  rosetta chat [--host NAME] [--model NAME] [--resume]',
@@ -75,7 +76,7 @@ export function formatHelp(): string {
  */
 export function parseArgs(argv: readonly string[]): CliCommand {
   if (argv.length === 0) {
-    throw new Error('Missing command. Run rosetta help.');
+    return parseChat(['--host', 'codex']);
   }
   if (isHelpToken(argv[0]) === true) {
     if (argv.length > 1) {

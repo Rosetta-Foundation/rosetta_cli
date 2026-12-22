@@ -291,6 +291,19 @@ class RosettaCliTests(unittest.TestCase):
         self.assertNotEqual(present, missing_out)
         self.assertEqual(self._invocations(), [])
 
+    def test_bare_rosetta_matches_explicit_codex(self):
+        self._set_approval_config('approval = "yolo"')
+        for args in ([], ['chat', '--host', 'codex']):
+            result = self._run(args)
+            self.assertEqual(result.returncode, 0, self._combined(result))
+            self._assert_no_private_leak(result)
+        first, second = self._invocations()
+        self.assertEqual(first, second)
+        self.assertEqual(first['argv'], ['--dangerously-bypass-approvals-and-sandbox'])
+        self.assertEqual(first['name'], 'codex')
+        self.assertEqual(Path(first['cwd']).resolve(), WORKSPACE.resolve())
+        self._assert_reader_idle()
+
     def test_chat_launches_mapped_host_from_workspace_root(self):
         for host, binary in HOST_BINARIES.items():
             if self.log_path.exists():

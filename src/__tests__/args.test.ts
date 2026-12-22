@@ -23,8 +23,11 @@ describe('parseArgs', () => {
     expect(parseArgs(['resume', '--help'])).toEqual({ name: 'help' });
   });
 
-  test('missing command and unknown command throw without private data', () => {
-    expect(() => parseArgs([])).toThrow('Missing command');
+  test('bare rosetta starts the same chat as an explicit Codex selection', () => {
+    expect(parseArgs([])).toEqual(parseArgs(['chat', '--host', 'codex']));
+  });
+
+  test('unknown commands throw without private data', () => {
     expect(() => parseArgs(['launch', PRIVATE])).toThrow('Unknown command');
     try {
       parseArgs(['launch', PRIVATE]);

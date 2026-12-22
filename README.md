@@ -35,7 +35,11 @@ without replacing any installed launcher.
 
 ## Commands
 
+Run `rosetta` for `rosetta chat --host codex`. Use `rosetta chat` for the
+host menu. Neither command loads a private handoff by default.
+
 ```text
+rosetta
 rosetta hosts
 rosetta chat [--host NAME] [--model NAME] [--resume] [--dry-run]
              [--rolling] [--session ID] [--window-bytes N]

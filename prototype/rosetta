@@ -280,7 +280,10 @@ def chat(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Without arguments, rosetta runs chat --host codex. Use chat for the host menu.",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("hosts", help="list local executables without starting them")
     start = commands.add_parser("chat", help="choose or open an interactive host",
@@ -313,7 +316,7 @@ def main():
         "--json", action="store_true", help="include private evidence and recent turns"
     )
     resume.add_argument("--before", help="page backward with a nextBefore token (--json)")
-    args = parser.parse_args()
+    args = parser.parse_args(sys.argv[1:] or ["chat", "--host", "codex"])
     if args.command == "hosts":
         return show_hosts()
     if args.command == "history":

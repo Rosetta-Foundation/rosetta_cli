@@ -16,6 +16,7 @@ launcher and `rolling_chat.py`.
 | `hosts` lists three mapped executables without starting them                | Yes                                     | Same                                                            | dry run    |
 | Host map: `cursor`→`agent`, `codex`→`codex`, `claude`→`claude`              | Yes                                     | Same                                                            | dry run    |
 | Absolute `PATH` lookup; missing host fails closed                           | Yes                                     | Same                                                            | unverified |
+| Bare `rosetta`                                                              | Same as `chat --host codex`             | Same                                                            | dry run    |
 | `chat --host` launches in the workspace directory                           | Script directory                        | `ROSETTA_WORKSPACE` or cwd                                      | gap        |
 | `chat --model` forwards a validated model name                              | Yes                                     | Same                                                            | unverified |
 | Interactive `chat --resume` sends a fixed cue without private contents      | Yes                                     | Same                                                            | unverified |

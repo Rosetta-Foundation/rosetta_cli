@@ -2,6 +2,10 @@
 
 ## Local Rosetta CLI
 
+Run `rosetta` to start Codex in the workspace with your usual Rosetta
+approval setting. It runs `rosetta chat --host codex` without a resume cue.
+A configured project Bridge is available through the shared daemon.
+
 Run `rosetta chat` from any directory on this laptop, or `./rosetta chat`
 from the workspace root. Choose Cursor, Codex, or Claude Code by number
 or name. Exit the host normally to choose another, or enter `q` to quit.

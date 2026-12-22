@@ -286,11 +286,15 @@ def main():
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("hosts", help="list local executables without starting them")
-    context = commands.add_parser("context", help="synthetic Chronicle integration")
+    context = commands.add_parser("context", help="Chronicle integration and clock configuration")
     actions = context.add_subparsers(dest="action", required=True)
+    clock = actions.add_parser("clock-config", help="preview opt-in Temporal Loom hooks")
+    clock.add_argument("--engine", type=Path, default=ROOT / "rosetta_chronicle/dist/bin/cli.js")
+    clock.add_argument("--zone", required=True, help="IANA time zone for calendar boundaries")
     actions.add_parser("config", help="print optional Codex project TOML")
     actions.add_parser("status", help="show fixture enrollment and aggregate samples")
     demo = actions.add_parser("demo", help="exercise the installed Codex app server in a temp home")
+    demo.add_argument("--clock", action="store_true", help="also verify Temporal Loom in the disposable profile")
     demo.add_argument("--engine", type=Path, default=ROOT / "rosetta_chronicle/dist/bin/cli.js")
     demo.add_argument("--backend", choices=("context-packet/1", "recall/1", "recall-codex"), default="context-packet/1")
     start = commands.add_parser("chat", help="choose or open an interactive host",
@@ -325,9 +329,13 @@ def main():
     resume.add_argument("--before", help="page backward with a nextBefore token (--json)")
     args = parser.parse_args(sys.argv[1:] or ["chat", "--host", "codex"])
     if args.command == "context":
+        if args.action == "clock-config":
+            import temporal_loom
+            temporal_loom.config(args.engine.resolve(), args.zone)
+            return 0
         if args.action == "demo":
             import conductor_demo
-            conductor_demo.demo(args.engine.resolve(), args.backend)
+            conductor_demo.demo(args.engine.resolve(), args.backend, args.clock)
             return 0
         import conductor
         if args.action == "config":

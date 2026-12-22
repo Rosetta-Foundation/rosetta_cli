@@ -102,3 +102,9 @@ no context. Discover sessions from scoped Chronicle evidence and use the
 host's session ID only for consumer isolation and self-exclusion. Avoid
 unscoped thread enumeration, transcript reads and history mutation.
 [Conductor](conductor.md) is limited to synthetic fixtures.
+
+## Clock observations
+
+The prototype observes host prompt and stop times locally. Chronicle
+computes the [temporal frame](conductor.md#temporal-loom) from explicit
+instants. Enabling clocks grants no additional evidence access.

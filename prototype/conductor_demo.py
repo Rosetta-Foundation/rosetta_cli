@@ -61,6 +61,8 @@ class Stub(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         body = self.rfile.read(int(self.headers["Content-Length"]))
         self.server.counts.append([body.count(b"lantern WEST"), body.count(b"lantern EAST")])
+        if hasattr(self.server, "clocks"):
+            self.server.clocks.append(body.split(b"Temporal Loom | ")[-1][:240] if b"Temporal Loom | " in body else b"")
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
@@ -115,7 +117,7 @@ def server(project, env):
                 proc.kill()
 
 
-def exercise(home, stub, engine, backend):
+def exercise(home, stub, engine, backend, clock=False):
     project = home / "project"
     profile = home / ".codex"
     profile.mkdir()
@@ -139,6 +141,9 @@ enabled = false
     (store / "vault").mkdir(mode=0o700)
     for name in ("conductor.py", "rosetta"):
         shutil.copy(HERE / name, project)
+    if clock:
+        shutil.copy(HERE / "temporal_loom.py", project)
+        stub.clocks = []
     source_a, source_b = str(uuid.uuid4()), str(uuid.uuid4())
     publish = capture if backend == "recall-codex" else observe
     scopes = ["pilot"]
@@ -154,10 +159,16 @@ enabled = false
     launcher = [sys.executable, "-I", str(project / "rosetta"), "context"]
     config = project / ".codex/config.toml"
     config.write_bytes(subprocess.check_output([*launcher, "config"], cwd=project, env=env))
+    if clock:
+        with config.open("ab") as out:
+            out.write(subprocess.check_output([*launcher, "clock-config", "--engine", str(engine),
+                                               "--zone", "America/Chicago"], cwd=project, env=env))
     with server(project, env) as call:
         hooks = call("hooks/list", dict(cwds=[str(project)]))["data"][0]["hooks"]
-        check({h["eventName"] for h in hooks} == {"sessionStart", "userPromptSubmit", "sessionEnd"})
-        check(len(hooks) == 3)
+        expected = ["sessionStart", "userPromptSubmit", "sessionEnd"]
+        if clock:
+            expected.extend(["userPromptSubmit", "stop", "sessionEnd"])
+        check(sorted(h["eventName"] for h in hooks) == sorted(expected))
         # Only the freshly generated declarations, only in this disposable profile.
         with user_config.open("a") as out:
             for hook in hooks:
@@ -176,31 +187,39 @@ enabled = false
 
         turn()
         check(stub.counts[-1] == [1, 0])
+        if clock:
+            check(b"Previous prompt: unknown" in stub.clocks[-1])
         result = call("mcpServer/tool/call", dict(threadId=thread, server="chronicle",
                                                   tool="chronicle_context", arguments={}))
         check("lantern WEST" in result["content"][0]["text"])
         publish(home, engine, source_b, "Correction: blue lantern EAST")
         turn()
         check(stub.counts[-1] == [1, 1])
+        if clock:
+            check(b"America/Chicago" in stub.clocks[-1])
+            check(stub.clocks[-1].count(b"local date delta") == 2)
         delta = json.loads((store / "prompt.json").read_text())
         check(delta["items"] == 1)
         turn("thread/compact/start")
         turn()
         check(stub.counts[-1] == [1, 1])
+        if clock:
+            check(b"America/Chicago" in stub.clocks[-1])
+            check(stub.clocks[-1].count(b"local date delta") == 2)
         report = json.loads(subprocess.check_output([*launcher, "status"], cwd=project, env=env))
         check({s["event"]: s["items"] for s in report["latest"]} ==
               {"startup": 1, "prompt": 0, "compact": 2, "mcp": 1})
         return report["latest"], delta
 
 
-def demo(engine, backend):
+def demo(engine, backend, clock=False):
     if not engine.is_file() or not NODE or not shutil.which("codex"):
         raise ValueError("Demo needs Node, Codex and --engine pointing to a built Chronicle cli.js")
     with tempfile.TemporaryDirectory() as temp, http.server.HTTPServer(("127.0.0.1", 0), Stub) as stub:
         stub.counts = []
         threading.Thread(target=stub.serve_forever, daemon=True).start()
         try:
-            samples, delta = exercise(Path(temp).resolve(), stub, engine, backend)
+            samples, delta = exercise(Path(temp).resolve(), stub, engine, backend, clock)
         finally:
             stub.shutdown()
-    print(json.dumps(dict(synthetic=True, backend=backend, status="ok", latest=samples, delta=delta)))
+    print(json.dumps(dict(synthetic=True, clock=clock, backend=backend, status="ok", latest=samples, delta=delta)))

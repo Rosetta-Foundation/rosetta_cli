@@ -111,3 +111,9 @@ manual compaction and MCP were exercised with a loopback stub and temporary
 profile. Resume and session end have fixture hook tests. Shared production
 daemon delivery and remote clients remain unverified. The TypeScript CLI
 does not expose these commands. See [Conductor](conductor.md).
+
+## Clock delivery
+
+The Python prototype previews optional clock hooks and supports a
+[synthetic Codex rehearsal](conductor.md#temporal-loom). The TypeScript
+launcher does not install or emit these hooks.

@@ -176,3 +176,46 @@ gave the following reader medians. Other local tests ran concurrently.
 Codex can run both startup and prompt hooks on the first turn.
 These are per-hook measurements on a small fixture. No throughput,
 large-store latency or provider token guarantee follows.
+
+## Temporal Loom
+
+The separate clock hooks supply local time on prompt submission even when
+evidence retrieval is disabled. Each clock frame uses a local Chronicle
+build with `temporal/1`. There is no model call for the calculation. The
+clock text consumes input tokens on every enabled prompt, including turns
+with no new evidence. The evidence counters above exclude this text.
+
+From the workspace root with both launchers built, rehearse against a
+disposable profile, synthetic rollouts and a local response stub.
+
+```sh
+rosetta context demo --clock --backend recall-codex
+rosetta context clock-config --zone America/Chicago
+```
+
+Use `--engine /absolute/path/to/dist/bin/cli.js` for a separate build.
+The second command prints three hook declarations. To enable them, review
+and append them once to the intended project's local `.codex/config.toml`.
+Keep other declarations intact. Review hook trust in Codex before use.
+Remove those three declarations and reopen the host to disable them.
+The demo only trusts generated hooks inside its temporary profile.
+
+The prompt hook reports the current local weekday, date, time, zone,
+offset and elapsed time since this session's prior prompt and response
+stop. The change in local date is independent of hours elapsed. Clock
+rollback is labeled as skew. The first prompt or an interrupted response
+may have no previous timestamp. Stop means the host observed a response
+ending. It cannot establish when someone read it. A fresh prompt replaces
+the pending pair. The first Stop for that prompt is retained. The host
+must deliver events in order. No clock is pushed while idle.
+
+Only the workspace root is eligible. Explicit subagents are excluded.
+The host delivers hook payloads locally. The hook ignores conversation
+text and transcript paths, and sends only times and zone to the engine.
+A per-workspace and session hash names an owner-only timestamp file under
+`~/.local/share/rosetta/temporal-loom`. SessionEnd removes it. A killed
+process may leave a file behind. Remove leftover files there after closing
+sessions to reset. Compaction keeps the timestamps while a session stays
+open. Reopening after SessionEnd starts with unknown times. Clock state
+is separate from evidence, backups, and MCP. The existing recall hook keeps
+source timestamps and their uncertainty attached to the original citations.

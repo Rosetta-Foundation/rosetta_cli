@@ -24,6 +24,41 @@ bun install --frozen-lockfile
 bun run build
 ```
 
+### Shared Codex sessions on macOS
+
+For phone and desktop continuity, use plain `codex` or `codex resume <id>`
+at the workspace root. The explicit `rosetta chat --bridge` launcher runs
+with `--no-daemon` and cannot take over a thread held by the shared daemon.
+Keep that launcher for isolated sessions. Never delete a live lock.
+
+After the build, use a signed-in Cursor CLI and an existing
+`~/.config/rosetta/bridge-delegation.json` with `workspace` set to the
+absolute workspace root and `cursorTeamId` set to the intended numeric ID.
+This opt-in makes the server available to Codex in the project, including
+private sessions. It leaves delegation preferences and host approvals alone.
+Keep private material out of worker inputs. Cursor overages can apply.
+
+From the root containing `rosetta` and `bridge/`, run
+
+```sh
+python3 -I bridge/shared_config.py --print
+python3 -I bridge/shared_config.py --install
+python3 -I bridge/shared_config.py --check
+codex mcp list
+```
+
+The helper checks the active team without a model job. It creates a new
+`.codex/config.toml` only. If one exists, review and merge the printed
+section manually. The check compares the whole generated file. Keep it
+local. Review the project before trusting it in Codex, as trust enables
+other project settings too. The helper never changes trust.
+
+Start or resume from the root, inspect `/mcp` and verify `get_bridge_info`
+reports Cursor and the pinned team. A lazy server may start on first use.
+A missing server does not block Codex. Worker job handles are process-local.
+After changing Node, agent paths or teams, review a fresh preview and update
+the section. Remove the section to opt out and reopen Codex.
+
 ### Cursor team
 
 Use the signed-in `agent` CLI, not the `grok` executable. Verify the selected

@@ -7,3 +7,4 @@ handoff/*.md
 handoff/notebook-history/
 cursor-continuity/*
 !cursor-continuity/*.py
+.codex/config.toml

@@ -91,6 +91,9 @@ script. The TypeScript launcher does not install or enroll it.
 
 ## Bridge discovery
 
+The optional `prototype/bridge/shared_config.py` prepares project settings
+for direct Codex launches. The isolated launcher remains unchanged.
+
 Worker discovery via `get_bridge_info` belongs to the prototype MCP server.
 The TypeScript CLI does not configure that server.
 

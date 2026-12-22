@@ -52,6 +52,10 @@ consider `--approval ask` when handling sensitive content.
 
 ## Bridge coding sessions (opt-in)
 
+For a thread already open on the shared daemon, use `codex resume <id>`
+from the workspace root with the [project Bridge](./bridge/README.md#shared-codex-sessions-on-macos).
+The explicit Bridge launcher uses an isolated process. Leave live locks alone.
+
 `rosetta chat --bridge --workers cursor` uses the current Codex login as
 lead and the signed-in Cursor team's Grok 4.7 Extra High Fast for coding.
 Included usage can run out; overages may apply. `--workers xai` (also the

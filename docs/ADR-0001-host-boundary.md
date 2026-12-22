@@ -74,6 +74,10 @@ Restoring transcript bytes does not recreate a running host or worker.
 
 ## Bridge discovery
 
+A trusted project may register the Cursor Bridge for daemon-backed Codex.
+Codex owns thread locks and approvals. The prototype helper never edits
+global trust or takes over a running thread.
+
 Bridge startup instructions describe the configured provider. The read-only
 `get_bridge_info` response uses a separate public data structure. Credentials,
 paths, environment variables and conversation content stay private.

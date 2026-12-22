@@ -83,6 +83,9 @@ Keep real scopes, recipients, keys, outboxes and logs outside the checkout.
 
 ## Bridge discovery
 
+Run `python3 -m unittest test_shared_config` from `prototype/bridge` for
+the offline project config tests. Keep generated machine paths out of Git.
+
 Test both Bridge routes offline from `prototype/bridge` with
 `bun install --frozen-lockfile` and `bun run test`. Keep the public
 configuration limited to the documented fields.

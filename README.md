@@ -134,6 +134,8 @@ messages, tool output and secrets.
 
 ## Bridge discovery
 
+For shared daemon sessions, see [project Bridge setup](prototype/bridge/README.md#shared-codex-sessions-on-macos).
+
 The [prototype Bridge](prototype/bridge/README.md) exposes a read-only
 `get_bridge_info` tool for worker route discovery. It starts no model job.
 

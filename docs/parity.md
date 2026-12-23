@@ -117,3 +117,9 @@ does not expose these commands. See [Conductor](conductor.md).
 The Python prototype previews optional clock hooks and supports a
 [synthetic Codex rehearsal](conductor.md#temporal-loom). The TypeScript
 launcher does not install or emit these hooks.
+
+## Private paired recall pilot
+
+The Python prototype supports [two explicitly authorized Codex sessions](conductor.md#two-private-codex-sessions).
+Full local file capture and bounded model delivery are separate actions.
+The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.

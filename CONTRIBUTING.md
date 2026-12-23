@@ -113,3 +113,9 @@ Keep the fixture home separate from any personal source or backup.
 Run `python3 -m unittest test_temporal_loom` from `prototype`. Verify
 the host contract with the [isolated rehearsal](docs/conductor.md#temporal-loom)
 and a built Chronicle engine. Keep tests independent of personal sessions.
+
+## Private paired recall pilot
+
+The Python prototype supports [two explicitly authorized Codex sessions](docs/conductor.md#two-private-codex-sessions).
+Full local file capture and bounded model delivery are separate actions.
+The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.

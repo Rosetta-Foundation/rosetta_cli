@@ -160,3 +160,9 @@ profile and a loopback model stub. Normal startup has no new enrollment.
 
 The workspace prototype can add a clock to Codex prompts with independent
 elapsed and local calendar differences. See [setup and rehearsal](docs/conductor.md#temporal-loom).
+
+## Private paired recall pilot
+
+The Python prototype supports [two explicitly authorized Codex sessions](docs/conductor.md#two-private-codex-sessions).
+Full local file capture and bounded model delivery are separate actions.
+The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.

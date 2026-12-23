@@ -108,3 +108,9 @@ unscoped thread enumeration, transcript reads and history mutation.
 The prototype observes host prompt and stop times locally. Chronicle
 computes the [temporal frame](conductor.md#temporal-loom) from explicit
 instants. Enabling clocks grants no additional evidence access.
+
+## Private paired recall pilot
+
+The Python prototype supports [two explicitly authorized Codex sessions](conductor.md#two-private-codex-sessions).
+Full local file capture and bounded model delivery are separate actions.
+The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.

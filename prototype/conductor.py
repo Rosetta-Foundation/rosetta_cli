@@ -93,14 +93,15 @@ def enrollment_stamp():
     return info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
-def fetch(p, seen):
+def fetch(p, seen, store=None):
     """Only the private enrollment decides where to read and which topics to request."""
+    store = STORE if store is None else store
     recall = p["backend"] == "recall/1"
-    request = dict(scopes=p["scopes"], selectors=p["selectors"], dataDir=str(STORE / "vault"),
+    request = dict(scopes=p["scopes"], selectors=p["selectors"], dataDir=str(store / "vault"),
                    budgets=dict(maxEvidenceItems=8 if recall else 48, maxExcerptChars=220,
                                 maxPacketBytes=32768 if recall else 65536))
     command = [p["node"], p["cli"]]
-    with tempfile.TemporaryDirectory(dir=STORE) as tmp:
+    with tempfile.TemporaryDirectory(dir=store) as tmp:
         if recall:
             request.update(schemaVersion="recall/1", seen=seen, neighbors=False)
             command.extend(["recall", "--request", "-"])

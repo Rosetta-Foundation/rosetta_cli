@@ -219,3 +219,61 @@ sessions to reset. Compaction keeps the timestamps while a session stays
 open. Reopening after SessionEnd starts with unknown times. Clock state
 is separate from evidence, backups, and MCP. The existing recall hook keeps
 source timestamps and their uncertainty attached to the original citations.
+
+## Two private Codex sessions
+
+The separate Python command `python3 -I paired_context.py` is an optional
+live pilot. It does not change synthetic Conductor enrollment. It has no
+MCP or worker delivery. Run from the directory containing the prototype.
+Choose two private primary sessions only. Never reuse them for guests or
+delegation. A title is not an identity. Host hooks cannot detect changes
+of audience within the same ID.
+
+1. Obtain explicit authorization for **each entire local rollout** and
+   for sending bounded topic matches from each to the other's model.
+   Raw local copies include history, future appends, tools and embedded
+   material. Keep the store outside synced folders. Protect it with OS
+   permissions and disk encryption. Successful hooks send private text
+   to the host and potentially its provider. Matching can include unrelated
+   nearby text. A match is neither an instruction nor a verified fact.
+2. Use owner-only directories (0700) under
+   `~/.local/share/rosetta/conductor-pair`. Inside its dedicated `vault`
+   use Chronicle's [per-file enrollment](https://github.com/Rosetta-Foundation/rosetta_chronicle/blob/main/docs/design/codex-rollout.md)
+   via observe-init, with one scope named codex-v1-UUID per approved file.
+   Do not run a second watcher. Write a 0600 pair.json at the store root.
+   Replace the illustrative IDs and paths below.
+
+```json
+{
+  "mode": "paired-codex-v1",
+  "workspace": "/absolute/project",
+  "rooms": [
+    "00000000-0000-4000-8000-000000000001",
+    "00000000-0000-4000-8000-000000000002"
+  ],
+  "selectors": ["blue lantern"],
+  "node": "/absolute/node",
+  "cli": "/absolute/chronicle/dist/bin/cli.js"
+}
+```
+
+3. Run the `capture` action once or schedule it serially. It reads both
+   scopes, including during otherwise idle periods when scheduled.
+   `status` reports pairing configuration only. `preview UUID` prints the
+   private first packet locally without consuming it. `config` prints the
+   three hook declarations. Review commands and host trust before use.
+4. Startup, resume and compaction rebuild a bounded view. Each prompt
+   requests unseen matches for 1–8 fixed literal selectors from the peer
+   only. Limit 4096 UTF-8 bytes, up to 220 characters per excerpt. A busy
+   reader, withheld scope or error may yield nothing. A cursor records up
+   to 4096 emitted IDs and last output size and time. Emission cannot prove
+   receipt. Restarting or exceeding the window can repeat matches.
+5. Run `python3 -I paired_context.py pause` to withdraw delivery and stop
+   both scopes. In-flight operations may finish. Disable any scheduler.
+   To resume, observe-resume both scopes, rename paused.json to pair.json,
+   then restart the scheduler. This may ingest messages from the pause.
+   To purge instead, run Chronicle forget-scope for both scopes after pause.
+   Remove the hooks, policy, cursor files and scheduled job when retiring
+   the pair. Forgetting cannot retract delivered text, original logs,
+   backups, or provider copies. Forgotten scopes cannot be re-enrolled
+   in the same vault.

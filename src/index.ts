@@ -4,7 +4,15 @@ import { Container } from 'inversify';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { CLI_TOKENS as T } from './tokens';
-import type { Config, TerminalIO } from './types';
+import {
+  DesktopService,
+  type IDesktopService,
+} from './services/desktop.service';
+import {
+  DesktopRepository,
+  type IDesktopRepository,
+} from './repositories/desktop.repository';
+import type { DesktopConfig, Config, TerminalIO } from './types';
 import { CliHandler, type ICliHandler } from './cli.handler';
 import { CliService, type ICliService } from './services/cli.service';
 import {
@@ -31,6 +39,14 @@ import {
 // Native hosts inherit this build's entry point, independent of the workspace.
 process.env.ROSETTA_CLI_ENTRY = __filename;
 const container = new Container();
+container.bind<DesktopConfig>(T.DesktopConfig).toConstantValue({
+  platform: process.platform,
+  python: process.env.ROSETTA_DESKTOP_PYTHON ?? '/usr/bin/python3',
+  node: process.execPath,
+  launcher: join(__dirname, '..', 'prototype', 'loom', 'launch.py'),
+});
+container.bind<IDesktopRepository>(T.DesktopRepository).to(DesktopRepository);
+container.bind<IDesktopService>(T.DesktopService).to(DesktopService);
 container.bind<Config>(T.Config).toConstantValue({
   workspace: resolve(process.env.ROSETTA_WORKSPACE ?? process.cwd()),
   storage:

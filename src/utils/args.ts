@@ -37,6 +37,8 @@ export function formatHelp(): string {
     '  rosetta                         Start chat --host codex',
     '  rosetta help',
     '  rosetta hosts',
+    '  rosetta bridge --private | --stop',
+    '  rosetta loom --private',
     '  rosetta chat [--host NAME] [--model NAME] [--resume]',
     '               [--dry-run] [--rolling] [--session ID]',
     '               [--window-bytes N]',
@@ -44,6 +46,8 @@ export function formatHelp(): string {
     '  rosetta resume [--json] [--before TOKEN]',
     '',
     'Commands:',
+    '  bridge    Open The Bridge on macOS or stop both desktop views',
+    '  loom      Open the private Temporal Loom on macOS',
     '  hosts     List local executables without starting them',
     '  chat      Choose or open an interactive host',
     '  history   Read a local rolling session offline',
@@ -86,6 +90,20 @@ export function parseArgs(argv: readonly string[]): CliCommand {
   }
   const command = argv[0];
   const rest = argv.slice(1);
+  if (command === 'bridge' || command === 'loom') {
+    if (rest.length === 1) {
+      if (isHelpToken(rest[0])) {
+        return { name: 'help' };
+      }
+      if (rest[0] === '--private') {
+        return { name: command, action: 'private' };
+      }
+      if (command === 'bridge' && rest[0] === '--stop') {
+        return { name: command, action: 'stop' };
+      }
+    }
+    throw new Error('Use bridge --private, loom --private or bridge --stop.');
+  }
   if (command === 'help') {
     rejectPositionals(rest);
     return { name: 'help' };

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Temporal Loom · Rosetta</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/access.js" defer></script>
+    <script src="/rooms.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M4 12h16m-7-7 7 7-7 7" />
+      </symbol>
+      <symbol id="prev" viewBox="0 0 24 24">
+        <path d="M20 12H4m7-7-7 7 7 7" />
+      </symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="12" height="12" rx="2" />
+        <path d="M15 5V3H3v12h2" />
+      </symbol>
+      <symbol id="seek" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="6.8" />
+        <path d="m15 15 6 6" />
+      </symbol>
+      <symbol id="refresh" viewBox="0 0 24 24">
+        <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6" />
+      </symbol>
+      <symbol id="jump" viewBox="0 0 24 24">
+        <path d="m6 5 8 7-8 7M18 5v14" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="bar wrap">
+        <a class="brand" href="/bridge" aria-label="Return to The Bridge"
+          ><img src="/mark.svg" width="37" alt="" /><b>ROSETTA</b><i></i
+          ><span>← THE BRIDGE</span></a
+        >
+        <div class="tools">
+          <span id="live"><i></i><span id="liveText">Local</span></span
+          ><span id="clock"></span>
+          <button
+            id="reload"
+            class="square"
+            title="Refresh now"
+            aria-label="Refresh now"
+          >
+            <svg><use href="#refresh" /></svg></button
+          ><button
+            id="veil"
+            title="Hide room names and messages"
+            aria-pressed="false"
+          >
+            <svg><use href="#eye" /></svg><span>Hide text</span>
+          </button>
+          <button
+            class="square"
+            id="info"
+            aria-label="About the Loom"
+            title="About the Loom"
+          >
+            ?
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="intro">
+        <div>
+          <h1>Temporal <em>Loom</em><sup>™</sup></h1>
+          <p id="counts">Reading the local session index…</p>
+        </div>
+        <div id="controls" hidden>
+          <select id="project" aria-label="Project"></select>
+          <div class="modes" aria-label="View">
+            <button id="chartMode" aria-pressed="true">Loom</button
+            ><button id="feedMode" aria-pressed="false">Stream</button>
+          </div>
+          <div class="modes" id="span" aria-label="Time range">
+            <button data-hours="6">6h</button
+            ><button data-hours="24" aria-pressed="true">24h</button
+            ><button data-hours="72">3d</button
+            ><button data-hours="168">7d</button
+            ><button data-hours="0">All</button>
+          </div>
+        </div>
+      </section>
+      <section id="loading" class="panel">
+        <img width="62" src="/mark.svg" alt="" />
+        <h2>Gathering the threads…</h2>
+        <p>Checking original message times on this Mac.</p>
+      </section>
+      <div id="board" hidden>
+        <section class="panel stage">
+          <div class="canvas">
+            <div class="chartbar">
+              <div class="key">
+                <span><i class="diamond"></i>Your prompt</span
+                ><span><i class="dot"></i>Addi’s reply</span>
+              </div>
+              <div class="zoom">
+                <button id="shrink" aria-label="Zoom out">−</button
+                ><button id="fit">Fit</button
+                ><button id="grow" aria-label="Zoom in">+</button>
+              </div>
+            </div>
+            <div
+              id="plot"
+              tabindex="0"
+              aria-label="Room timeline. Left and right arrows step through events."
+            ></div>
+            <div id="stream" hidden></div>
+            <div class="under">
+              <button
+                id="scale"
+                title="Switch between compressed order and elapsed time"
+              ></button
+              ><button id="follow">
+                Latest <svg><use href="#jump" /></svg>
+              </button>
+            </div>
+          </div>
+          <aside id="detail" aria-label="Selected exchange">
+            <div class="pager">
+              <span id="position" class="mono"></span>
+              <div>
+                <button
+                  class="square"
+                  id="older"
+                  aria-label="Previous message"
+                  title="Previous message (←)"
+                >
+                  <svg><use href="#prev" /></svg></button
+                ><button
+                  class="square"
+                  id="newer"
+                  aria-label="Next message"
+                  title="Next message (→)"
+                >
+                  <svg><use href="#arrow" /></svg>
+                </button>
+              </div>
+            </div>
+            <div id="paper"></div>
+            <div class="tail">
+              <button id="expand">
+                Read exchange <svg><use href="#arrow" /></svg></button
+              ><button
+                id="resume"
+                title="Copy a Codex resume command for this session"
+              >
+                <svg><use href="#copy" /></svg> Copy resume
+              </button>
+            </div>
+          </aside>
+        </section>
+        <section id="rooms">
+          <div class="sectionHead">
+            <h2 id="pointers">Latest in each room <span id="total"></span></h2>
+            <div class="filters">
+              <label
+                ><svg><use href="#seek" /></svg
+                ><input
+                  type="search"
+                  id="search"
+                  placeholder="Find a room or phrase"
+                  aria-label="Find a room or phrase in the latest exchange" /></label
+              ><select id="filter" aria-label="Filter rooms">
+                <option value="all">All rooms</option>
+                <option value="prompt">Prompt last</option>
+                <option value="reply">Reply last</option>
+                <option value="empty">No exchange</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel" id="rows"></div>
+        </section>
+        <footer>
+          Rosetta · Primary Codex sessions on this Mac
+          <span>Local time &nbsp; / &nbsp; Original event timestamps</span>
+        </footer>
+      </div>
+    </main>
+    <div id="tip" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="modal">
+      <form method="dialog">
+        <button aria-label="Close" class="square">×</button>
+      </form>
+      <div id="more"></div>
+    </dialog>
+  </body>
+</html>

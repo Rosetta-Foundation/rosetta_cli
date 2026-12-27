@@ -3,9 +3,7 @@
 Local-first command line for Rosetta conversations, context, and recovery.
 
 This package promotes the prototype CLI to TypeScript using Handler /
-Service / Repository and InversifyJS. The public command interface matches
-the prototype, with three environment variables for workspace, storage,
-and the optional handoff reader. Live host parity is unverified. See
+Service / Repository and InversifyJS. The desktop commands launch a bundled macOS companion. Live host parity is unverified. See
 [docs/parity.md](docs/parity.md).
 
 The selected host keeps its native permissions and billing. Rolling chat
@@ -41,6 +39,9 @@ host menu. Neither command loads a private handoff by default.
 ```text
 rosetta
 rosetta hosts
+rosetta bridge --private
+rosetta loom --private
+rosetta bridge --stop
 rosetta chat [--host NAME] [--model NAME] [--resume] [--dry-run]
              [--rolling] [--session ID] [--window-bytes N]
 rosetta history SESSION [--turn N]
@@ -79,6 +80,19 @@ not start a host.
 `resume` reads the optional handoff reader. `--before` requires `--json`.
 JSON output is a Handoff DTO: `bookmark`, `gaps`, and `sources`.
 
+## The Bridge and Temporal Loom
+
+Run `node dist/index.js bridge --private` in a private terminal on macOS.
+Select **Open the Loom** to see authorized primary sessions, or run
+`node dist/index.js loom --private`. Choose a project to filter the chart,
+stream and latest pointers together. Use `node dist/index.js bridge --stop`
+to end the login-session server for both views.
+
+The launcher needs Python 3.9+, Node and a graphical macOS login.
+The timeline needs an existing Fleet and Chronicle installation.
+Desktop commands start no model workers. See the
+[desktop guide](prototype/loom/README.md) for setup and limits.
+
 ## Environment
 
 | Variable                 | Default                               | Role                              |
@@ -86,6 +100,7 @@ JSON output is a Handoff DTO: `bookmark`, `gaps`, and `sources`.
 | `ROSETTA_WORKSPACE`      | current directory                     | Working directory for host launch |
 | `ROSETTA_STORAGE`        | `~/.local/share/rosetta/cli/sessions` | Rolling session journals          |
 | `ROSETTA_HANDOFF_READER` | unset                                 | Optional absolute executable      |
+| `ROSETTA_DESKTOP_PYTHON` | `/usr/bin/python3`                    | Absolute desktop interpreter path |
 
 `ROSETTA_STORAGE` is new isolated storage. The CLI does not migrate
 prototype journals automatically.

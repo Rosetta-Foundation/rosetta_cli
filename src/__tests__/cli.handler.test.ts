@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Container } from 'inversify';
 import { CLI_TOKENS } from '../tokens';
 import { CliHandler, type ICliHandler } from '../cli.handler';
+import type { IDesktopService } from '../services/desktop.service';
 import type { ICliService } from '../services/cli.service';
 import type { IRollingService } from '../services/rolling.service';
 import type { Chat, ChatRequest, Host } from '../types';
@@ -33,8 +34,31 @@ describe('CliHandler', () => {
     container
       .bind<IRollingService>(CLI_TOKENS.RollingService)
       .toConstantValue(rolling);
+    container
+      .bind<IDesktopService>(CLI_TOKENS.DesktopService)
+      .toConstantValue({ run: jest.fn(async () => 0) });
     container.bind<ICliHandler>(CLI_TOKENS.CliHandler).to(CliHandler);
     handler = container.get<ICliHandler>(CLI_TOKENS.CliHandler);
+  });
+
+  test('desktop actions stay separate from chat', async () => {
+    const desktop = container.get<IDesktopService>(CLI_TOKENS.DesktopService);
+    for (const name of ['bridge', 'loom']) {
+      await handler.run([name, '--private']);
+      expect(desktop.run).toHaveBeenCalledWith({ name, action: 'private' });
+      await expect(handler.run([name])).rejects.toThrow();
+      await expect(handler.run([name, '--help'])).resolves.toBe(0);
+    }
+    await handler.run(['bridge', '--stop']);
+    expect(desktop.run).toHaveBeenCalledWith({
+      name: 'bridge',
+      action: 'stop',
+    });
+    await expect(handler.run(['loom', '--stop'])).rejects.toThrow();
+    await expect(
+      handler.run(['bridge', '--private', 'extra']),
+    ).rejects.toThrow();
+    expect(cli.chat).not.toHaveBeenCalled();
   });
 
   test('dispatches help, hosts, history, and resume to the CLI service', async () => {

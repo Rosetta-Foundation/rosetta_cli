@@ -84,4 +84,22 @@ export type ChatCommand = ChatRequest & { name: 'chat' };
 
 /** Discriminated CLI command after strict argv validation. */
 export type CliCommand =
-  HelpCommand | HostsCommand | HistoryCommand | ResumeCommand | ChatCommand;
+  | DesktopCommand
+  | HelpCommand
+  | HostsCommand
+  | HistoryCommand
+  | ResumeCommand
+  | ChatCommand;
+
+/** Desktop launch parameters, independent of host chat and worker routing. */
+export type DesktopCommand =
+  | { name: 'bridge'; action: 'private' | 'stop' }
+  | { name: 'loom'; action: 'private' };
+
+/** Executable paths supplied by the CLI composition root. */
+export interface DesktopConfig {
+  platform: string;
+  python: string;
+  node: string;
+  launcher: string;
+}

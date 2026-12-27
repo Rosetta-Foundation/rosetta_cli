@@ -1,6 +1,7 @@
 import { inject, injectable } from 'inversify';
 import { CLI_TOKENS } from './tokens';
 import type { Chat, ChatCommand } from './types';
+import type { IDesktopService } from './services/desktop.service';
 import type { ICliService } from './services/cli.service';
 import type { IRollingService } from './services/rolling.service';
 import { parseArgs } from './utils/args';
@@ -16,7 +17,7 @@ export interface ICliHandler {
 }
 
 /**
- * Parse argv, then dispatch to the CLI service or rolling service.
+ * Parse argv, then dispatch to the selected service.
  *
  * Services never call each other. Live rolling chat is the only path
  * that reaches {@link IRollingService.run}, and only after a host is
@@ -25,6 +26,8 @@ export interface ICliHandler {
 @injectable()
 export class CliHandler implements ICliHandler {
   constructor(
+    @inject(CLI_TOKENS.DesktopService)
+    private readonly _desktop: IDesktopService,
     @inject(CLI_TOKENS.CliService)
     private readonly _cli: ICliService,
     @inject(CLI_TOKENS.RollingService)
@@ -38,6 +41,9 @@ export class CliHandler implements ICliHandler {
    */
   async run(argv: string[]): Promise<number> {
     const command = parseArgs(argv);
+    if (command.name === 'bridge' || command.name === 'loom') {
+      return this._desktop.run(command);
+    }
     if (command.name === 'help') {
       return this._cli.help();
     }

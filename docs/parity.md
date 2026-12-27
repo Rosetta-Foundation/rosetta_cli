@@ -128,6 +128,8 @@ The Python prototype supports [two explicitly authorized Codex sessions](conduct
 Full local file capture and bounded model delivery are separate actions.
 The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.
 
+The desktop companion distinguishes a locked tab from a retryable outage. Synthetic checks cover rejected credentials, replay, same-tab navigation and the tool directory.
+
 ## TypeScript additions
 
 - Windows native executable discovery and bootstrap have a synthetic

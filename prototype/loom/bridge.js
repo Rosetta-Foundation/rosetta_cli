@@ -14,6 +14,17 @@ function clock() {
 clock();
 setInterval(clock, 10000);
 
+function lockBridge() {
+  tools.replaceChildren();
+  document.getElementById('deck').hidden = true;
+  statusLine.textContent =
+    'This tab is locked. Open The Bridge on your Mac and use the tab it opens.';
+  try {
+    sessionStorage.removeItem('loom');
+  } catch {
+    // Storage may be disabled.
+  }
+}
 function card(item, index, headers) {
   const button = document.createElement('button');
   const label = document.createElement('small');
@@ -32,6 +43,7 @@ function card(item, index, headers) {
         headers,
         redirect: 'error',
       });
+      if (result.status === 403) return lockBridge();
       if (!result.ok) throw Error();
       statusLine.textContent = 'Opened ' + item.title;
     } catch {
@@ -46,14 +58,14 @@ function card(item, index, headers) {
 async function home() {
   try {
     const auth = await unlock();
-    if (!auth) throw Error();
+    if (!auth) return lockBridge();
     const headers = { Authorization: 'Bearer ' + auth };
     const response = await fetch('/api/tools', {
       headers,
       cache: 'no-store',
       redirect: 'error',
     });
-    if (response.status === 403) throw Error();
+    if (response.status === 403) return lockBridge();
     document.getElementById('deck').hidden = false;
     if (!response.ok) {
       statusLine.textContent = 'Check local tool settings.';

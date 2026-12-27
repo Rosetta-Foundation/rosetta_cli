@@ -132,6 +132,8 @@ the result. The client receives room pointers and source references, with
 exchange text requested on selection. The browser never supplies a local
 file path for execution. Desktop settings remain outside the checkout.
 
+A rejected desktop credential clears the current view. A fresh launch exchanges a one-use ticket, including when the browser reuses a tab. A transient source failure keeps the session for retry.
+
 ## Windows and reviewed exports
 
 Windows host discovery adds the native .exe suffix. Launch remains direct,

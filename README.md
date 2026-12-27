@@ -12,6 +12,8 @@ The selected host keeps its native permissions and billing. Rolling chat
 sends a bounded selected context on stdin. Journals are local plaintext.
 `--rolling` and `--resume` are explicit consent flags.
 
+A locked desktop tab needs a fresh launch. See [session recovery](prototype/loom/README.md#privacy-and-lifetime).
+
 ## Windows quick start
 
 Use a regular PowerShell window on x64 or ARM64 Windows with internet access

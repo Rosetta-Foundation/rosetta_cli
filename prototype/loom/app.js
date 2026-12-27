@@ -110,6 +110,26 @@ function prefs() {
   $('shrink').disabled = zoom === 1;
   $('grow').disabled = zoom >= 32;
 }
+function lockTab() {
+  // Invalidate any pending list or detail response before clearing the view.
+  ++query;
+  auth = '';
+  busy = false;
+  points = [];
+  $('search').value = '';
+  $('reload').disabled = $('veil').disabled = true;
+  idle(
+    'Open Temporal Loom Live on your Mac and use the tab it opens. You can close this tab.',
+  );
+  $('liveText').textContent = 'Locked';
+  $('loading').querySelector('h2').textContent =
+    'This tab needs a fresh launch';
+  try {
+    sessionStorage.removeItem('loom');
+  } catch {
+    // Storage may be disabled. The in-memory session is already closed.
+  }
+}
 function idle(message) {
   ++seq;
   rooms = [];
@@ -132,6 +152,7 @@ function idle(message) {
   $('loading').hidden = false;
   $('modal').close();
   $('live').classList.add('off');
+  $('clock').textContent = '';
   $('liveText').textContent = 'Offline';
   $('counts').textContent = 'Private · Rosetta';
   $('loading').querySelector('h2').textContent = 'Loom unavailable';
@@ -198,15 +219,8 @@ async function load(force = false) {
     } else rows();
   } catch (e) {
     if (ticket !== query) return;
-    if (e.message === 'unlock') {
-      auth = '';
-      sessionStorage.removeItem('loom');
-    }
-    idle(
-      auth
-        ? 'Source unavailable or paused. The page will retry automatically.'
-        : 'Open Temporal Loom Live from the local launcher to unlock this tab.',
-    );
+    if (e.message === 'unlock') return lockTab();
+    idle('Source unavailable or paused. The page will retry automatically.');
   } finally {
     if (ticket === query) {
       busy = false;
@@ -764,11 +778,12 @@ async function inspect() {
       if (first.textContent.length > 100)
         first.textContent = first.textContent.slice(0, 96) + '…';
     }
-  } catch {
-    if (s === seq)
-      el.innerHTML =
-        head +
-        '<p class="note">The source changed or became unavailable. Refresh to check again.</p>';
+  } catch (error) {
+    if (s !== seq) return;
+    if (error.message === 'unlock') return lockTab();
+    el.innerHTML =
+      head +
+      '<p class="note">The source changed or became unavailable. Refresh to check again.</p>';
   }
 }
 function pointAt(ev, bt) {
@@ -959,17 +974,14 @@ async function init() {
   try {
     if (sessionStorage.getItem('veil') === '1' && !masked) $('veil').click();
     auth = await unlock();
-    if (!auth)
-      return idle(
-        'Open Temporal Loom Live from the local launcher to unlock the local viewer.',
-      );
+    if (!auth) return lockTab();
     await load(true);
     setInterval(() => load(), 15000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) load(true);
     });
   } catch {
-    idle('Reopen Temporal Loom Live from the local launcher.');
+    lockTab();
   }
 }
 init();

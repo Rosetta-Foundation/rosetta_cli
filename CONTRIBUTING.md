@@ -129,7 +129,7 @@ Run the synthetic checks from the prototype directory.
 ```sh
 cd prototype
 python3 -m unittest loom.test_projects loom.test_server
-node --test loom/test_rooms.cjs
+node --test loom/test_rooms.cjs loom/test_access.cjs
 ```
 
 Use disposable sources and mocked app launches. Cover duplicate titles,

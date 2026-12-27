@@ -31,7 +31,7 @@ jobs:
         working-directory: prototype
         run: |
           python3 -m unittest loom.test_projects loom.test_server
-          node --test loom/test_rooms.cjs
+          node --test loom/test_rooms.cjs loom/test_access.cjs
   dco:
     name: DCO sign-off check
     if: github.event_name == 'pull_request'

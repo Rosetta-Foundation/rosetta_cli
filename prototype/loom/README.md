@@ -89,6 +89,13 @@ keeps a bearer credential in tab session storage. Browser session restore
 can retain it. Use the stop command to invalidate access. The runtime
 directory is `~/.local/share/rosetta/loom-web/`.
 
+A restart invalidates earlier tabs. **Locked** clears the previous display,
+clock and session, and disables refresh. Open Temporal Loom Live (or run
+`node dist/index.js loom --private` from the built CLI) and use the tab it
+opens. The bare URL cannot unlock a tab. **Offline** keeps the session and
+retries while the page is visible. A fresh launcher ticket delivered to
+the same tab re-enters through the usual one-use exchange.
+
 The timeline polls every 15 seconds while visible. It sends event metadata,
 workspace paths, room names and latest excerpts to the authorized tab.
 Stream adds excerpts in range. Selecting a point requests its exchange

@@ -42,6 +42,7 @@ export function formatHelp(): string {
     '  rosetta chat [--host NAME] [--model NAME] [--resume]',
     '               [--dry-run] [--rolling] [--session ID]',
     '               [--window-bytes N]',
+    '  rosetta archive',
     '  rosetta history SESSION [--turn N]',
     '  rosetta resume [--json] [--before TOKEN]',
     '',
@@ -50,6 +51,7 @@ export function formatHelp(): string {
     '  loom      Open the private Temporal Loom on macOS',
     '  hosts     List local executables without starting them',
     '  chat      Choose or open an interactive host',
+    '  archive   Review ChatGPT export text locally and save a short note',
     '  history   Read a local rolling session offline',
     '  resume    Show the Ready Room bookmark',
     '  help      Show this help',
@@ -114,6 +116,10 @@ export function parseArgs(argv: readonly string[]): CliCommand {
       return { name: 'help' };
     }
     return { name: 'hosts' };
+  }
+  if (command === 'archive') {
+    rejectPositionals(rest);
+    return { name: 'archive' };
   }
   if (command === 'history') {
     return parseHistory(rest);

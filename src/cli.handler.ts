@@ -2,6 +2,7 @@ import { inject, injectable } from 'inversify';
 import { CLI_TOKENS } from './tokens';
 import type { Chat, ChatCommand } from './types';
 import type { IDesktopService } from './services/desktop.service';
+import type { IArchiveService } from './services/archive.service';
 import type { ICliService } from './services/cli.service';
 import type { IRollingService } from './services/rolling.service';
 import { parseArgs } from './utils/args';
@@ -30,6 +31,8 @@ export class CliHandler implements ICliHandler {
     private readonly _desktop: IDesktopService,
     @inject(CLI_TOKENS.CliService)
     private readonly _cli: ICliService,
+    @inject(CLI_TOKENS.ArchiveService)
+    private readonly _archive: IArchiveService,
     @inject(CLI_TOKENS.RollingService)
     private readonly _rolling: IRollingService,
   ) {}
@@ -49,6 +52,9 @@ export class CliHandler implements ICliHandler {
     }
     if (command.name === 'hosts') {
       return this._cli.hosts();
+    }
+    if (command.name === 'archive') {
+      return this._archive.run();
     }
     if (command.name === 'history') {
       return this._cli.history(command.session, command.turn);

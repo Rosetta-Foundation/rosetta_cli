@@ -8,6 +8,8 @@ export interface Config {
   workspace: string;
   storage: string;
   searchPath: string;
+  /** Resolve native executables only. Never start command or shell shims. */
+  executableSuffix?: '.exe';
   reader?: string;
   hostTimeoutMs?: number;
 }
@@ -85,6 +87,7 @@ export type ChatCommand = ChatRequest & { name: 'chat' };
 /** Discriminated CLI command after strict argv validation. */
 export type CliCommand =
   | DesktopCommand
+  | { name: 'archive' }
   | HelpCommand
   | HostsCommand
   | HistoryCommand
@@ -102,4 +105,10 @@ export interface DesktopConfig {
   python: string;
   node: string;
   launcher: string;
+}
+
+/** A temporary search result. The original text is never appended automatically. */
+export interface ArchiveHit {
+  source: string;
+  excerpt: string;
 }

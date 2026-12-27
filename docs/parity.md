@@ -127,3 +127,10 @@ launcher does not install or emit these hooks.
 The Python prototype supports [two explicitly authorized Codex sessions](conductor.md#two-private-codex-sessions).
 Full local file capture and bounded model delivery are separate actions.
 The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.
+
+## TypeScript additions
+
+- Windows native executable discovery and bootstrap have a synthetic
+  Windows smoke test. Live sign-in and plan verification remain manual.
+- `archive` adds local export review and optional notebook append. There is
+  no equivalent prototype command. See [the guide](../bootstrap/windows/START.md).

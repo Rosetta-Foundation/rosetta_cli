@@ -3,14 +3,42 @@
 Local-first command line for Rosetta conversations, context, and recovery.
 
 This package promotes the prototype CLI to TypeScript using Handler /
-Service / Repository and InversifyJS. The desktop commands launch a bundled macOS companion. Live host parity is unverified. See
+Service / Repository and InversifyJS. The core command interface follows
+the prototype, with three environment variables for workspace, storage,
+and the optional handoff reader. The desktop commands launch a bundled macOS companion. Live host parity is unverified. See
 [docs/parity.md](docs/parity.md).
 
 The selected host keeps its native permissions and billing. Rolling chat
 sends a bounded selected context on stdin. Journals are local plaintext.
 `--rolling` and `--resume` are explicit consent flags.
 
-## Requirements
+## Windows quick start
+
+Use a regular PowerShell window on x64 or ARM64 Windows with internet access
+and either native Claude Code or WinGet. Review [the installer](bootstrap/windows.ps1)
+and [the first-run guide](bootstrap/windows/START.md) before running code.
+This command resolves the current main commit once. For a reviewed build,
+replace the first expression after `$r=` with its quoted full commit SHA.
+
+```powershell
+$r=(irm https://api.github.com/repos/Rosetta-Foundation/rosetta_cli/commits/main).sha; & ([scriptblock]::Create((irm "https://raw.githubusercontent.com/Rosetta-Foundation/rosetta_cli/$r/bootstrap/windows.ps1"))) -Revision $r
+```
+
+The installer builds the CLI from that revision with a frozen lockfile and
+disabled install scripts, checks Node and Bun downloads against pinned SHA-256
+hashes, and keeps a private Node runtime. If needed it asks WinGet to install
+Claude Code for the current user. It previews the launch without signing in or
+calling a model. The default folder is `$HOME\Rosetta`. Append
+`-Destination "$HOME\RosettaPilot"` for a separate installation.
+
+Open **History.cmd** for an optional offline ChatGPT export search or
+**Rosetta.cmd** for an interactive Claude Code session. Check your account
+and plan before use. You can also run `rosetta archive` in a private terminal
+from any project with an existing plain `CHRONICLE.md`. It accepts no
+arguments. [From export to first reviewed note](bootstrap/windows/START.md)
+covers privacy, limitations, source references and removal.
+
+## Developer requirements
 
 - Node.js `>=24.12`
 - Bun 1.3+

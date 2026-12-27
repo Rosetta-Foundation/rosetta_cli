@@ -1,5 +1,13 @@
 #!/usr/bin/env node
 import 'reflect-metadata';
+import {
+  ArchiveRepository,
+  type IArchiveRepository,
+} from './repositories/archive.repository';
+import {
+  ArchiveService,
+  type IArchiveService,
+} from './services/archive.service';
 import { Container } from 'inversify';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -36,6 +44,7 @@ container.bind<Config>(T.Config).toConstantValue({
   storage:
     process.env.ROSETTA_STORAGE ??
     join(homedir(), '.local', 'share', 'rosetta', 'cli', 'sessions'),
+  executableSuffix: process.platform === 'win32' ? '.exe' : undefined,
   searchPath: process.env.PATH ?? '',
   reader: process.env.ROSETTA_HANDOFF_READER,
 });
@@ -43,6 +52,8 @@ container.bind<TerminalIO>(T.TerminalIO).toConstantValue({
   input: process.stdin,
   output: process.stdout,
 });
+container.bind<IArchiveRepository>(T.ArchiveRepository).to(ArchiveRepository);
+container.bind<IArchiveService>(T.ArchiveService).to(ArchiveService);
 container.bind<IHostRepository>(T.HostRepository).to(HostRepository);
 container.bind<IJournalRepository>(T.JournalRepository).to(JournalRepository);
 container.bind<IHandoffRepository>(T.HandoffRepository).to(HandoffRepository);

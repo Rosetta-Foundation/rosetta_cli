@@ -114,3 +114,16 @@ instants. Enabling clocks grants no additional evidence access.
 The Python prototype supports [two explicitly authorized Codex sessions](conductor.md#two-private-codex-sessions).
 Full local file capture and bounded model delivery are separate actions.
 The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.
+
+## Windows and reviewed exports
+
+Windows host discovery adds the native .exe suffix. Launch remains direct,
+without command interpreter fallback. The Windows installer previews the
+host and installs independent project templates. Its subscription launcher
+checks common auth overrides but cannot establish actual billing.
+
+The archive command uses a separate service with terminal and filesystem
+access only. No host, handoff, network, worker, journal or background import
+is involved. An explicit SAVE appends a user-written line and a source
+locator to an existing project notebook. The project assistant can read
+this file. Exported text stays outside the project and is untrusted.

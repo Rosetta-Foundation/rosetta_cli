@@ -1,0 +1,21 @@
+name: Windows bootstrap
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install twice with a synthetic native host
+        shell: powershell
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: ./bootstrap/test-windows.ps1 -Revision $env:SOURCE_SHA

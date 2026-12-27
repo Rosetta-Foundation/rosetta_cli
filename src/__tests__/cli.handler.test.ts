@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Container } from 'inversify';
 import { CLI_TOKENS } from '../tokens';
 import { CliHandler, type ICliHandler } from '../cli.handler';
+import type { IArchiveService } from '../services/archive.service';
 import type { ICliService } from '../services/cli.service';
 import type { IRollingService } from '../services/rolling.service';
 import type { Chat, ChatRequest, Host } from '../types';
@@ -29,12 +30,24 @@ describe('CliHandler', () => {
     rolling = {
       run: jest.fn(async (_chat: Chat) => 0),
     };
+    container
+      .bind<IArchiveService>(CLI_TOKENS.ArchiveService)
+      .toConstantValue({ run: jest.fn(async () => 0) });
     container.bind<ICliService>(CLI_TOKENS.CliService).toConstantValue(cli);
     container
       .bind<IRollingService>(CLI_TOKENS.RollingService)
       .toConstantValue(rolling);
     container.bind<ICliHandler>(CLI_TOKENS.CliHandler).to(CliHandler);
     handler = container.get<ICliHandler>(CLI_TOKENS.CliHandler);
+  });
+
+  test('archive stays local and rejects data on argv', async () => {
+    await expect(handler.run(['archive'])).resolves.toBe(0);
+    expect(
+      container.get<IArchiveService>(CLI_TOKENS.ArchiveService).run,
+    ).toHaveBeenCalledTimes(1);
+    await expect(handler.run(['archive', 'query'])).rejects.toThrow();
+    expect(cli.chat).not.toHaveBeenCalled();
   });
 
   test('dispatches help, hosts, history, and resume to the CLI service', async () => {

@@ -196,6 +196,17 @@ describe('HostRepository', () => {
     };
   }
 
+  test('Windows resolves the native exe only and skips shell shims', () => {
+    const repo = createRepo({ ...config(), executableSuffix: '.exe' });
+    installNative(['claude']);
+    writeExecutable(join(fixture.bindir, 'claude.cmd'), 'exit 1');
+    expect(repo.path('claude')).toBeUndefined();
+    const exe = join(fixture.bindir, 'claude.exe');
+    writeExecutable(exe, 'native placeholder');
+    expect(repo.path('claude')).toBe(exe);
+    expect(repo.preview(nativeLaunch('claude')).argv).toEqual([exe]);
+  });
+
   test('resolves mapped binaries from absolute PATH entries only', () => {
     installNative(['agent', 'codex', 'claude']);
     const repo = createRepo(

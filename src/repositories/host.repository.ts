@@ -72,7 +72,10 @@ export class HostRepository implements IHostRepository {
       return undefined;
     }
     for (const dir of absoluteSearchDirs(this._config.searchPath)) {
-      const candidate = join(dir, binary);
+      const candidate = join(
+        dir,
+        binary + (this._config.executableSuffix ?? ''),
+      );
       if (isExecutableFile(candidate) === true) {
         return candidate;
       }

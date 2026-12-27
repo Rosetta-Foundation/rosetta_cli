@@ -120,6 +120,23 @@ The Python prototype supports [two explicitly authorized Codex sessions](docs/co
 Full local file capture and bounded model delivery are separate actions.
 The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.
 
+## Desktop companion
+
+Keep the CLI entry points in the handler, service and repository layers.
+Keep resource files alongside the Python companion in `prototype/loom`.
+Run the synthetic checks from the prototype directory.
+
+```sh
+cd prototype
+python3 -m unittest loom.test_projects loom.test_server
+node --test loom/test_rooms.cjs loom/test_access.cjs
+```
+
+Use disposable sources and mocked app launches. Cover duplicate titles,
+project identity, consent changes, stream and detail reads, and the
+separation of the catalog from the timeline. Never commit real settings,
+transcripts, tickets or screenshots of live rooms.
+
 ## Windows bootstrap and archive review
 
 Use synthetic conversation mappings only. Run the archive tests with

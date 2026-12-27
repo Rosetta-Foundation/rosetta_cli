@@ -115,6 +115,25 @@ The Python prototype supports [two explicitly authorized Codex sessions](conduct
 Full local file capture and bounded model delivery are separate actions.
 The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.
 
+## Private desktop companion
+
+The Bridge is an explicit desktop command. It uses its own repository
+and never routes through a chat host, a worker bridge or the handoff
+reader. The TypeScript handler parses a fixed action. The service checks
+the platform, interpreter path and interactive consent. The repository
+invokes the bundled Python companion with fixed arguments. Only launch
+success or a generic error crosses back to the CLI.
+
+The companion owns the login-session server, browser ticket, desktop
+allowlist and source access. The home page requests the catalog only.
+The timeline requires the intersection of Fleet and Chronicle scope on
+every read. An account, consent or binding change during a read invalidates
+the result. The client receives room pointers and source references, with
+exchange text requested on selection. The browser never supplies a local
+file path for execution. Desktop settings remain outside the checkout.
+
+A rejected desktop credential clears the current view. A fresh launch exchanges a one-use ticket, including when the browser reuses a tab. A transient source failure keeps the session for retry.
+
 ## Windows and reviewed exports
 
 Windows host discovery adds the native .exe suffix. Launch remains direct,

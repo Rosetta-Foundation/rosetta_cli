@@ -9,32 +9,36 @@ an intentional difference that needs an operator decision before cutover.
 Prototype sources for the command contract: the prototype `rosetta`
 launcher and `rolling_chat.py`.
 
+**Local smoke** covers one macOS login, an authenticated browser and a
+preconfigured Fleet installation. Native chat parity remains unverified.
+
 ## Matrix
 
-| Capability                                                                  | Prototype                               | TypeScript target                                               | Status     |
-| --------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------- | ---------- |
-| `hosts` lists three mapped executables without starting them                | Yes                                     | Same                                                            | dry run    |
-| Host map: `cursor`→`agent`, `codex`→`codex`, `claude`→`claude`              | Yes                                     | Same                                                            | dry run    |
-| Absolute `PATH` lookup; missing host fails closed                           | Yes                                     | Same                                                            | unverified |
-| Bare `rosetta`                                                              | Same as `chat --host codex`             | Same                                                            | dry run    |
-| `chat --host` launches in the workspace directory                           | Script directory                        | `ROSETTA_WORKSPACE` or cwd                                      | gap        |
-| `chat --model` forwards a validated model name                              | Yes                                     | Same                                                            | unverified |
-| Interactive `chat --resume` sends a fixed cue without private contents      | Yes                                     | Same                                                            | unverified |
-| `chat --dry-run` previews without starting a host                           | Yes                                     | Same                                                            | dry run    |
-| `--rolling` requires a TTY and stores local plaintext                       | Yes                                     | Same                                                            | unverified |
-| Rolling prompt on stdin; bounded selected context                           | Yes                                     | Same                                                            | unverified |
-| `--window-bytes` 4096–262144, default 32768                                 | Yes                                     | Same                                                            | unverified |
-| `--session` reopens with the same host and model                            | Yes                                     | Same                                                            | unverified |
-| `--rolling --resume` loads handoff after gap check                          | Yes                                     | Same, via reader                                                | unverified |
-| Rolling commands `/window` `/show` `/pin` `/unpin` `/retry` `/skip` `/quit` | Yes                                     | Same                                                            | unverified |
-| Failed host request pauses; no automatic retry                              | Yes                                     | Same                                                            | unverified |
-| `history` offline JSONL, optional `--turn`                                  | Yes                                     | Same                                                            | unverified |
-| `resume --json [--before TOKEN]` Handoff DTO                                | Home-relative reader script             | `ROSETTA_HANDOFF_READER` absolute executable                    | gap        |
-| Journal directory                                                           | Prototype rolling store                 | `ROSETTA_STORAGE` default `~/.local/share/rosetta/cli/sessions` | gap        |
-| Automatic journal migration                                                 | None                                    | None; isolated store                                            | target     |
-| Owner-only storage permissions                                              | Directory and files restricted to owner | Same intent                                                     | unverified |
-| Native host permissions and billing                                         | Yes                                     | Same                                                            | target     |
-| Synthetic fixture tests                                                     | Prototype Python tests                  | Jest with temp home and fake hosts                              | passed     |
+| Capability                                                                  | Prototype                               | TypeScript target                                               | Status      |
+| --------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------- | ----------- |
+| Desktop home and Loom                                                       | Bundled macOS companion                 | Explicit interactive CLI launch                                 | local smoke |
+| `hosts` lists three mapped executables without starting them                | Yes                                     | Same                                                            | dry run     |
+| Host map: `cursor`→`agent`, `codex`→`codex`, `claude`→`claude`              | Yes                                     | Same                                                            | dry run     |
+| Absolute `PATH` lookup; missing host fails closed                           | Yes                                     | Same                                                            | unverified  |
+| Bare `rosetta`                                                              | Same as `chat --host codex`             | Same                                                            | dry run     |
+| `chat --host` launches in the workspace directory                           | Script directory                        | `ROSETTA_WORKSPACE` or cwd                                      | gap         |
+| `chat --model` forwards a validated model name                              | Yes                                     | Same                                                            | unverified  |
+| Interactive `chat --resume` sends a fixed cue without private contents      | Yes                                     | Same                                                            | unverified  |
+| `chat --dry-run` previews without starting a host                           | Yes                                     | Same                                                            | dry run     |
+| `--rolling` requires a TTY and stores local plaintext                       | Yes                                     | Same                                                            | unverified  |
+| Rolling prompt on stdin; bounded selected context                           | Yes                                     | Same                                                            | unverified  |
+| `--window-bytes` 4096–262144, default 32768                                 | Yes                                     | Same                                                            | unverified  |
+| `--session` reopens with the same host and model                            | Yes                                     | Same                                                            | unverified  |
+| `--rolling --resume` loads handoff after gap check                          | Yes                                     | Same, via reader                                                | unverified  |
+| Rolling commands `/window` `/show` `/pin` `/unpin` `/retry` `/skip` `/quit` | Yes                                     | Same                                                            | unverified  |
+| Failed host request pauses; no automatic retry                              | Yes                                     | Same                                                            | unverified  |
+| `history` offline JSONL, optional `--turn`                                  | Yes                                     | Same                                                            | unverified  |
+| `resume --json [--before TOKEN]` Handoff DTO                                | Home-relative reader script             | `ROSETTA_HANDOFF_READER` absolute executable                    | gap         |
+| Journal directory                                                           | Prototype rolling store                 | `ROSETTA_STORAGE` default `~/.local/share/rosetta/cli/sessions` | gap         |
+| Automatic journal migration                                                 | None                                    | None; isolated store                                            | target      |
+| Owner-only storage permissions                                              | Directory and files restricted to owner | Same intent                                                     | unverified  |
+| Native host permissions and billing                                         | Yes                                     | Same                                                            | target      |
+| Synthetic fixture tests                                                     | Prototype Python tests                  | Jest with temp home and fake hosts                              | passed      |
 
 ## Offline verification
 
@@ -123,6 +127,8 @@ launcher does not install or emit these hooks.
 The Python prototype supports [two explicitly authorized Codex sessions](conductor.md#two-private-codex-sessions).
 Full local file capture and bounded model delivery are separate actions.
 The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.
+
+The desktop companion distinguishes a locked tab from a retryable outage. Synthetic checks cover rejected credentials, replay, same-tab navigation and the tool directory.
 
 ## TypeScript additions
 

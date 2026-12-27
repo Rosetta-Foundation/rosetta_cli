@@ -1,4 +1,7 @@
 export const CLI_TOKENS = {
+  DesktopConfig: Symbol.for('DesktopConfig'),
+  DesktopRepository: Symbol.for('DesktopRepository'),
+  DesktopService: Symbol.for('DesktopService'),
   ArchiveService: Symbol.for('ArchiveService'),
   ArchiveRepository: Symbol.for('ArchiveRepository'),
   Config: Symbol.for('CliConfig'),

@@ -27,6 +27,11 @@ jobs:
       - name: Synthetic Chronicle hook and MCP contracts
         working-directory: prototype
         run: python3 -m unittest test_conductor.HookTest test_conductor_mcp test_temporal_loom test_paired_context
+      - name: Desktop companion contracts
+        working-directory: prototype
+        run: |
+          python3 -m unittest loom.test_projects loom.test_server
+          node --test loom/test_rooms.cjs loom/test_access.cjs
   dco:
     name: DCO sign-off check
     if: github.event_name == 'pull_request'

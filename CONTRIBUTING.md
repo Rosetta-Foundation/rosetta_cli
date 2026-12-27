@@ -119,3 +119,13 @@ and a built Chronicle engine. Keep tests independent of personal sessions.
 The Python prototype supports [two explicitly authorized Codex sessions](docs/conductor.md#two-private-codex-sessions).
 Full local file capture and bounded model delivery are separate actions.
 The TypeScript CLI and synthetic defaults are unchanged. Use synthetic data only in tests.
+
+## Windows bootstrap and archive review
+
+Use synthetic conversation mappings only. Run the archive tests with
+`bun run test -- archive`. For the Windows smoke test use a clean Windows
+runner and `./bootstrap/test-windows.ps1 -Revision <published-commit-sha>`.
+It downloads source and verified runtimes and uses a harmless host stub.
+Check both launchers, refusal on an occupied directory and note preservation.
+Run a separate interactive check before claiming live login or billing parity.
+Keep the first-run guide synchronized with prompt, storage and account changes.

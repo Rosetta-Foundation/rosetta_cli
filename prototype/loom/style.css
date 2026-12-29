@@ -981,6 +981,8 @@ dialog .part p {
   --gold: #ffca78;
   --dim: #a7bed3;
   --viewer-copy: #e6edf3;
+  --viewer-fill: initial;
+  --rule: #253c52;
 }
 @media (max-width: 740px) {
   .bar {

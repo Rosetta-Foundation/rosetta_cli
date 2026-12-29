@@ -51,7 +51,7 @@ button {
     color 0.15s;
 }
 button:hover:not(:disabled) {
-  color: white;
+  color: var(--viewer-copy, white);
   background: #839fbd22;
 }
 button:disabled {
@@ -160,7 +160,7 @@ footer {
 .tools {
   gap: 10px;
   font-size: 13px;
-  color: #cadae8;
+  color: var(--viewer-copy, #cadae8);
 }
 #live {
   color: var(--teal);
@@ -191,7 +191,7 @@ select,
 #resume {
   height: 34px;
   border: 1px solid #30465c;
-  background: #11213480;
+  background: var(--viewer-fill, #11213480);
   border-radius: 8px;
 }
 .square {
@@ -253,7 +253,7 @@ sup {
 .modes {
   padding: 4px;
   border-radius: 22px;
-  background: #102035;
+  background: var(--viewer-fill, #102035);
   border: 1px solid #253d54;
   gap: 1px;
 }
@@ -263,7 +263,7 @@ sup {
     550 13px/1.25 -apple-system,
     BlinkMacSystemFont,
     sans-serif;
-  color: #b7ccdb;
+  color: var(--viewer-copy, #b7ccdb);
   border-radius: 18px;
 }
 .modes button[aria-pressed='true'] {
@@ -276,7 +276,7 @@ sup {
 }
 .panel,
 dialog {
-  background: #0c1b2c;
+  background: var(--viewer-fill, #0c1b2c);
   border: 1px solid #30465d;
   border-radius: 18px;
   overflow: hidden;
@@ -448,7 +448,7 @@ dialog {
 }
 aside {
   padding: 0 23px;
-  background: linear-gradient(135deg, #142940, #0e1e30);
+  background: var(--viewer-fill, linear-gradient(135deg, #142940, #0e1e30));
   border-left: 1px solid #34485c;
   display: flex;
   flex-direction: column;
@@ -503,7 +503,7 @@ aside {
   letter-spacing: 0.01em;
   font-weight: 400;
   text-transform: none;
-  color: #abc2d4;
+  color: var(--viewer-copy, #abc2d4);
 }
 .author.r,
 .gold {
@@ -517,10 +517,10 @@ aside {
   white-space: pre-wrap;
   font-size: 14.5px;
   line-height: 1.55;
-  color: #e4eaf0;
+  color: var(--viewer-copy, #e4eaf0);
 }
 .part.current p {
-  color: #fff4df;
+  color: var(--viewer-copy, #fff4df);
 }
 .note,
 .part small {
@@ -544,7 +544,7 @@ aside {
 }
 #resume {
   padding: 0 10px;
-  color: #dbebf4;
+  color: var(--viewer-copy, #dbebf4);
 }
 #rooms {
   padding-top: 32px;
@@ -567,7 +567,7 @@ aside {
 .filters label,
 select {
   height: 37px;
-  color: #d4e2ed;
+  color: var(--viewer-copy, #d4e2ed);
   padding: 0 11px;
   gap: 7px;
 }
@@ -575,7 +575,7 @@ select {
   outline: 1px solid var(--teal);
 }
 .filters svg {
-  color: #89a4b9;
+  color: var(--viewer-copy, #89a4b9);
 }
 .filters input {
   border: 0;
@@ -584,7 +584,7 @@ select {
   width: 196px;
 }
 input::placeholder {
-  color: #a7bbcb;
+  color: var(--viewer-copy, #a7bbcb);
 }
 select {
   cursor: pointer;
@@ -604,7 +604,7 @@ select {
   border-top: 1px solid var(--rule);
 }
 .row.active {
-  background: #162c42;
+  background: var(--viewer-fill, #162c42);
   box-shadow: inset 3px 0 var(--gold);
 }
 .row b,
@@ -629,7 +629,7 @@ select {
   font-size: 12px;
 }
 .row .snapshot {
-  color: #ccd9e4;
+  color: var(--viewer-copy, #ccd9e4);
   font-size: 14px;
 }
 .snippet + .snippet {
@@ -647,7 +647,7 @@ select {
   font-variant-numeric: tabular-nums;
 }
 .row > svg {
-  color: #88a8c1;
+  color: var(--viewer-copy, #88a8c1);
 }
 .line {
   display: grid;
@@ -660,7 +660,7 @@ select {
   gap: 7px;
 }
 .line.sel {
-  background: #1f3952;
+  background: var(--viewer-fill, #1f3952);
   box-shadow: inset 3px 0 var(--gold);
 }
 .line time {
@@ -688,7 +688,7 @@ dialog {
   overflow: auto;
   overflow-wrap: anywhere;
   color: var(--ink);
-  background: #102338;
+  background: var(--viewer-fill, #102338);
   box-shadow: 0 20px 88px #0009;
 }
 dialog::backdrop {
@@ -709,7 +709,7 @@ dialog .part p {
 }
 .help p {
   margin-top: 14px;
-  color: #d3dfeb;
+  color: var(--viewer-copy, #d3dfeb);
 }
 .help b {
   color: var(--gold);
@@ -923,7 +923,7 @@ dialog .part p {
 #scale {
   padding: 5px 8px;
   border: 1px solid #395268;
-  color: #bcd0df;
+  color: var(--viewer-copy, #bcd0df);
 }
 #scale:disabled {
   opacity: 1;
@@ -943,4 +943,58 @@ dialog .part p {
 }
 .brand:hover {
   color: var(--teal);
+}
+
+#theme {
+  border: 1px solid var(--dim);
+  border-radius: 9px;
+  padding: 7px;
+  font: 14px system-ui;
+  background: var(--panel);
+  color: var(--ink);
+  min-height: 40px;
+}
+:root[data-ri-theme='daylight'] {
+  color-scheme: light;
+  --bg: #f5f0e6;
+  --panel: #fffcf4;
+  --ink: #143339;
+  --dim: #455f63;
+  --rule: #bdcac6;
+  --teal: #006868;
+  --gold: #8c4804;
+  --viewer-copy: #29484c;
+  --viewer-fill: #fffcf4;
+}
+[data-ri-theme='daylight'] body {
+  background: var(--bg);
+}
+[data-ri-theme='daylight'] .modes button[aria-pressed='true'] {
+  color: white !important;
+}
+[data-ri-theme='daylight'] .canvas,
+[data-ri-theme='daylight'] #tip {
+  color-scheme: dark;
+  color: #fff4df;
+  --ink: #fff4df;
+  --teal: #75e5d1;
+  --gold: #ffca78;
+  --dim: #a7bed3;
+  --viewer-copy: #e6edf3;
+}
+@media (max-width: 740px) {
+  .bar {
+    height: auto;
+    min-height: 60px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 8px;
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+  #theme {
+    font-size: 13px;
+    padding: 5px;
+  }
 }

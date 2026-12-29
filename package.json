@@ -10,7 +10,8 @@
     "node": ">=24.12"
   },
   "scripts": {
-    "build": "tsc && chmod +x dist/index.js",
+    "build:viewer": "tsc -p prototype/loom && prettier --write prototype/loom/access.js",
+    "build": "tsc -p prototype/loom --noEmit && tsc && chmod +x dist/index.js",
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
     "format": "prettier --write .",

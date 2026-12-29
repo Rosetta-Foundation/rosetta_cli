@@ -228,3 +228,51 @@ footer {
     font-size: 14px;
   }
 }
+
+#theme {
+  border: 1px solid var(--muted);
+  border-radius: 9px;
+  padding: 7px;
+  font: 14px system-ui;
+  background: transparent;
+  color: inherit;
+  min-height: 40px;
+}
+:root[data-ri-theme='daylight'] {
+  color-scheme: light;
+  --gold: #8c4804;
+  --aqua: #006868;
+  --muted: #455f63;
+  --line: #b4c4bf;
+}
+[data-ri-theme='daylight'] body {
+  background: #f5f0e6;
+  color: #143339;
+}
+[data-ri-theme='daylight'] .loom {
+  --gold: #ffcc82;
+  --aqua: #75e5d1;
+  --muted: #c7d7e5;
+  color: #fff4df;
+}
+[data-ri-theme='daylight'] button {
+  background: #fffcf4;
+}
+[data-ri-theme='daylight'] button:enabled:hover {
+  background: #e6eee6;
+}
+@media (max-width: 520px) {
+  header div {
+    gap: 6px;
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0;
+  }
+  time {
+    order: 1;
+    font-size: 11px;
+  }
+  #theme {
+    margin-left: auto;
+  }
+}

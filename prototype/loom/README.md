@@ -103,3 +103,7 @@ by ID, source line and digest prefix. The in-memory source cache clears
 after roughly 90 seconds without reads. Changes to policy cannot retract
 data already displayed. Redaction is best effort. Hide text is a display
 aid only. Keep this view private and close tabs before sharing a screen.
+
+## Appearance
+
+Both headers offer System, Light and Dark. The two views on one origin share a fixed preference. System clears the override and follows the device. The chart keeps its night background to preserve the event colors. The browser entry is generated from strict TypeScript in source/access.ts. Run `bun run build:viewer` after editing and include the regenerated access.js. No appearance data is sent to the server.

@@ -116,3 +116,44 @@ test('Bridge drops stale session and hides local tools', async () => {
   assert.equal(page.storage.has('loom'), false);
   assert.deepEqual(page.requests, ['/api/tools']);
 });
+
+test('appearance follows the device until overridden and forgets a cleared choice', () => {
+  const changes = {};
+  const menu = {
+    value: 'system',
+    options: ['system', 'midnight', 'daylight'].map((value) => ({ value })),
+    addEventListener(_, fn) {
+      changes.menu = fn;
+    },
+  };
+  const media = {
+    matches: false,
+    addEventListener(_, fn) {
+      changes.media = fn;
+    },
+  };
+  const dataset = {};
+  const settings = new Map();
+  vm.runInNewContext(readFileSync(join(__dirname, 'access.js'), 'utf8'), {
+    document: { querySelector: () => menu, documentElement: { dataset } },
+    window: { matchMedia: () => media, addEventListener() {} },
+    localStorage: {
+      getItem: (k) => settings.get(k),
+      setItem: (k, v) => settings.set(k, v),
+      removeItem: (k) => settings.delete(k),
+    },
+  });
+  assert.equal(dataset.riTheme, 'daylight');
+  media.matches = true;
+  changes.media();
+  assert.equal(dataset.riTheme, 'midnight');
+  menu.value = 'daylight';
+  changes.menu();
+  changes.media();
+  assert.equal(dataset.riTheme, 'daylight');
+  assert.equal(settings.get('rosetta-viewer-appearance'), 'daylight');
+  menu.value = 'system';
+  changes.menu();
+  assert.equal(dataset.riTheme, 'midnight');
+  assert.equal(settings.size, 0);
+});
